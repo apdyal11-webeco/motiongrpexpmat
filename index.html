@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070910" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>MotionLab 72 Pro — 32 Gaya Referensi + 40 Gaya GitHub &amp; Nano Banana AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Montserrat:wght@700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+            colors: { studio: { bg: '#070910', panel: '#0E121E', card: '#151B2C', border: '#252F48' } }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070910; }
+    ::-webkit-scrollbar-thumb { background: #2B3652; border-radius: 9999px; }
+    input[type="range"].studio-slider { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+    input[type="range"].studio-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 9999px; background: #252F48; }
+    input[type="range"].studio-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #C7F32B; border: 2px solid #090D16; margin-top: -5px; box-shadow: 0 0 10px rgba(199,243,43,0.7); }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .pulse-dot { animation: pulseDot 1s infinite ease-in-out; }
+  </style>
+</head>
+<body class="bg-studio-bg text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-lime-400/30 selection:text-lime-200">
+
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Modal API Key Gemini -->
+  <div id="apikey-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-studio-panel border border-studio-border rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-black text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          Pengaturan Gemini API Key
+        </h3>
+        <button type="button" id="btn-close-key-modal" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 rounded-lg bg-studio-card">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed mb-3">
+        Key disimpan <strong class="text-slate-200">hanya di browser HP/PC-mu</strong> (<code class="text-lime-300">localStorage</code>), aman untuk GitHub Pages. Ambil gratis di <a href="https://aistudio.google.com/apikey" target="_blank" class="text-cyan-300 underline">aistudio.google.com/apikey</a> untuk mengaktifkan <strong class="text-amber-300">Nano Banana</strong> &amp; <strong class="text-emerald-300">VO Gemini TTS</strong>.
+      </p>
+      <input type="password" id="modal-apikey-input" placeholder="AIzaSy..." class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-lime-400 outline-none px-3.5 py-2.5 text-xs font-mono text-white mb-3" />
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" id="btn-clear-modal-key" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold">Hapus Key</button>
+        <button type="button" id="btn-save-modal-key" class="flex-1 py-2 px-4 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-black text-xs active:scale-95">Simpan ke Browser</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Import Gaya Tambahan dari GitHub -->
+  <div id="github-style-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-studio-panel border border-studio-border rounded-2xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-black text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+          Import Gaya Visual Tambahan dari GitHub
+        </h3>
+        <button type="button" id="btn-close-gh-modal" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 rounded-lg bg-studio-card">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed mb-3">
+        40 gaya Motion Explainer GitHub sudah aktif otomatis! Pakai menu ini kalau kamu mau menambah lebih banyak gaya dari link repo GitHub <code class="text-cyan-300">styles.json</code> lain.
+      </p>
+      <div class="flex gap-2 mb-3">
+        <input type="text" id="gh-url-input" placeholder="https://github.com/user/repo/blob/main/styles.json" class="flex-1 rounded-xl bg-studio-bg border border-studio-border focus:border-cyan-400 outline-none px-3 py-2 text-xs font-mono text-white" />
+        <button type="button" id="btn-fetch-gh-styles" class="px-3.5 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs">Muat</button>
+      </div>
+      <div class="flex flex-wrap gap-2 mb-3">
+        <button type="button" id="btn-download-gh-template" class="px-3 py-1.5 rounded-lg bg-studio-card hover:bg-slate-800 border border-studio-border text-lime-300 text-[11px] font-bold">⬇ Download Template styles.json</button>
+        <button type="button" id="btn-clear-gh-styles" class="hidden px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px] font-bold">Hapus Gaya Eksternal</button>
+      </div>
+      <div id="gh-loaded-box" class="hidden mb-3 p-3 rounded-xl bg-studio-bg border border-cyan-500/30">
+        <div class="text-[11px] font-bold text-cyan-300 mb-1">Gaya Eksternal Terpasang (<span id="gh-loaded-count">0</span>)</div>
+        <div id="gh-loaded-list" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <details class="p-3 rounded-xl bg-studio-bg border border-studio-border text-xs">
+        <summary class="cursor-pointer font-bold text-slate-300 select-none">Atau Tempel JSON Gaya Langsung</summary>
+        <textarea id="gh-raw-json-input" rows="4" placeholder='[{"id":"custom_1","name":"CUSTOM NEON","desc":"Gaya kustom","bg":["#09051A","#1E1042","#05020C"],"accent":"#00F5D4","text":"#FFFFFF","light":false,"font":"Montserrat","art":"Neon cyberpunk illustration, no text"}]' class="w-full mt-2 rounded-lg bg-studio-panel border border-studio-border p-2 text-[11px] font-mono text-slate-200 outline-none"></textarea>
+        <button type="button" id="btn-apply-raw-json" class="mt-2 w-full py-2 rounded-lg bg-lime-400 text-slate-950 font-black text-xs">Terapkan JSON</button>
+      </details>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-studio-bg/95 backdrop-blur-md border-b border-studio-border">
+    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-lime-400 via-emerald-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-lime-400/20 shrink-0 text-slate-950 font-black text-sm">72</div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-none flex items-center gap-2 truncate">
+            <span>MotionLab <span class="text-lime-400">72 Pro</span></span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-400/15 text-amber-300 border border-amber-400/35">Nano Banana AI</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 mt-0.5 truncate">32 Gaya Referensi + 40 Gaya GitHub Explainer • VO Sync • 9:16 &amp; 16:9</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-studio-card border border-studio-border text-[11px] text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-lime-400"></span>
+          <strong id="header-style-name" class="text-white">PELITA</strong>
+          <span class="text-slate-600">•</span>
+          <span id="header-trans-name" class="text-cyan-300">Lantern Flicker</span>
+          <span class="text-slate-600">•</span>
+          <span id="header-sfx-name" class="text-amber-300">SFX: Api Pelita</span>
+        </div>
+        <button id="header-apikey-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-studio-card hover:bg-slate-800 border border-studio-border text-xs font-bold text-slate-200 active:scale-95">
+          <span id="header-key-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span>API Key</span>
+        </button>
+        <button id="header-export-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg shadow-lime-400/20 active:scale-95">
+          <span>Export HD</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1520px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- KOLOM KIRI -->
+    <section class="lg:col-span-7 flex flex-col gap-5 order-2 lg:order-1">
+
+      <!-- 1. IDE & RASIO -->
+      <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-lime-400/20 text-lime-300 flex items-center justify-center text-xs font-black">1</span>
+              Masukkan 1 Ide &amp; Pilih Rasio
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Skrip 6 scene, visual Nano Banana/vektor, partikel, SFX &amp; thumbnail otomatis menyesuaikan ide.</p>
+          </div>
+          <div class="inline-flex p-1 rounded-xl bg-studio-bg border border-studio-border self-start sm:self-auto">
+            <button type="button" id="btn-ratio-916" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-lime-400 text-slate-950 shadow">9:16 Reels</button>
+            <button type="button" id="btn-ratio-169" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white">16:9 YouTube</button>
+          </div>
+        </div>
+        <textarea id="idea-input" rows="2" placeholder="Tulis 1 ide kontenmu di sini..." class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-lime-400 outline-none p-3 text-sm text-slate-100 leading-relaxed resize-none"></textarea>
+        <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-semibold text-slate-400 mr-1">Tes Cepat:</span>
+          <button type="button" data-style="pelita" data-idea="Misteri tiga kali panggilan di rumah panggung nenek jam dua pagi" class="idea-chip px-2.5 py-1 rounded-full bg-studio-card hover:bg-slate-800 border border-studio-border text-[11px] font-bold text-amber-300">Pelita (Horor)</button>
+          <button type="button" data-style="cuan" data-idea="Kenapa gaji naik tiap tahun tapi saldo akhir bulan selalu nol" class="idea-chip px-2.5 py-1 rounded-full bg-studio-card hover:bg-slate-800 border border-studio-border text-[11px] font-bold text-yellow-300">Cuan (Finansial)</button>
+          <button type="button" data-style="kurzgesagt_flat" data-idea="Apa yang terjadi di otak saat kita kecanduan scroll HP tengah malam" class="idea-chip px-2.5 py-1 rounded-full bg-studio-card hover:bg-slate-800 border border-studio-border text-[11px] font-bold text-cyan-300">Kurzgesagt (Sains)</button>
+          <button type="button" data-style="manim_3b1b" data-idea="Kenapa bunga majemuk bisa melipatgandakan uang 10 kali lipat" class="idea-chip px-2.5 py-1 rounded-full bg-studio-card hover:bg-slate-800 border border-studio-border text-[11px] font-bold text-indigo-300">Manim (Edukasi)</button>
+          <button type="button" data-style="terminal" data-idea="Bahaya klik file undangan pernikahan APK yang menguras kode OTP bank" class="idea-chip px-2.5 py-1 rounded-full bg-studio-card hover:bg-slate-800 border border-studio-border text-[11px] font-bold text-emerald-300">Terminal (OTP)</button>
+        </div>
+      </div>
+
+      <!-- 2. GALERI 72 GAYA VISUAL -->
+      <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-cyan-400/20 text-cyan-300 flex items-center justify-center text-xs font-black">2</span>
+              <span>Galeri <span id="total-style-count">72</span> Gaya Visual (32 Referensi + 40 GitHub)</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Klik kartu gaya untuk langsung mencoba visual panggung, transisi &amp; SFX khasnya.</p>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <button type="button" id="btn-open-gh-modal" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 text-[11px] font-extrabold whitespace-nowrap">+ GitHub</button>
+            <input type="text" id="style-search" placeholder="Cari gaya (Vox, Manim, Pelita)..." class="flex-1 sm:w-48 rounded-xl bg-studio-bg border border-studio-border focus:border-cyan-400 outline-none px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500" />
+          </div>
+        </div>
+        <div id="category-bar" class="flex flex-wrap gap-1.5 mb-3"></div>
+        <div class="mb-3 p-2.5 rounded-xl bg-studio-bg border border-studio-border flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="detail-badge" class="px-2 py-0.5 rounded-md bg-lime-400 text-slate-950 font-black text-[10px] shrink-0">PELITA</span>
+            <span id="detail-desc" class="text-slate-300 truncate">Horor kampung cahaya pelita, siluet rumah panggung &amp; bambu</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 font-mono text-[10px]">
+            <span id="detail-trans" class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Transisi: Lantern Flicker</span>
+            <span id="detail-sfx" class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">SFX: Api Pelita</span>
+          </div>
+        </div>
+        <div id="style-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- 3. VO SANTAI, SUBTITLE & GENERATE -->
+      <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-emerald-400/20 text-emerald-300 flex items-center justify-center text-xs font-black">3</span>
+            Suara VO Santai, Subtitle &amp; Generate
+          </h2>
+          <span id="vo-status-pill" class="self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-bold bg-studio-card border border-studio-border text-slate-300">Siap Generate</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <div>
+            <label for="voice-select" class="block text-[11px] font-bold text-slate-300 mb-1.5">Gaya Suara VO (Indonesia)</label>
+            <select id="voice-select" class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-lime-400 outline-none px-3 py-2 text-xs font-semibold text-white">
+              <option value="santai_tongkrongan">Santai Tongkrongan (Pria — Rileks)</option>
+              <option value="kalem_hangat">Kalem &amp; Hangat (Wanita — Lembut)</option>
+              <option value="podcast_malam">Podcast Malam (Deep Chill — Berat)</option>
+              <option value="storyteller_santai">Storyteller Santai (Ramah &amp; Mengalir)</option>
+              <option value="lofi_soft">Lo-Fi Soft (Pelan &amp; Reflektif)</option>
+              <option value="pria_tegas">Pria Tegas (Hook Cepat &amp; Punchy)</option>
+              <option value="enerjik_ceria">Enerjik &amp; Ceria (Creator Pop)</option>
+              <option value="tanpa_vo">Tanpa VO (SFX Saja)</option>
+            </select>
+          </div>
+          <div>
+            <label for="subtitle-select" class="block text-[11px] font-bold text-slate-300 mb-1.5">Gaya Subtitle Viral (Sync VO)</label>
+            <select id="subtitle-select" class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-cyan-400 outline-none px-3 py-2 text-xs font-semibold text-white">
+              <option value="kreator_pill">Kreatorlab Pill (Highlight Aksen)</option>
+              <option value="hormozi">Hormozi Pop (ALL CAPS + Pop-Up)</option>
+              <option value="karaoke_box">Karaoke Box (Kotak Bergerak)</option>
+              <option value="creator_sticker">Creator Sticker (Outline Stiker)</option>
+              <option value="editorial_serif">Editorial Serif (Miring Klasik)</option>
+              <option value="neon_cyber">Neon Cyber Glow (Menyala Tech)</option>
+              <option value="typewriter_mono">Typewriter Mono (Terminal Kode)</option>
+              <option value="minimalist">Minimalist Clean (Bersih Modern)</option>
+              <option value="none">Tanpa Subtitle</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-[11px]">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-semibold">
+              <input type="checkbox" id="toggle-ai-images" checked class="w-4 h-4 accent-amber-400 rounded cursor-pointer" />
+              <span>Visual Nano Banana per Scene</span>
+            </label>
+            <span class="text-[10px] font-mono text-amber-300 font-bold">NANO BANANA</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-[11px]">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-semibold">
+              <input type="checkbox" id="toggle-adaptive-grad" checked class="w-4 h-4 accent-lime-400 rounded cursor-pointer" />
+              <span>Gradien &amp; Gaya Adaptif Ide</span>
+            </label>
+            <span class="text-slate-400 font-mono" id="detected-mood-badge">Mood: Otomatis</span>
+          </div>
+        </div>
+        <div id="scene-gen-progress-wrap" class="hidden mb-3 p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/35">
+          <div class="flex items-center justify-between text-[11px] mb-1.5">
+            <span id="scene-gen-progress-text" class="font-bold text-amber-200">Merender visual Scene 1/6...</span>
+            <span id="scene-gen-progress-pct" class="font-mono font-bold text-lime-300">0%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="scene-gen-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-lime-400 to-cyan-400 w-0 transition-all duration-300"></div>
+          </div>
+        </div>
+        <button id="btn-generate-all" type="button" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-lime-400 via-emerald-400 to-cyan-400 hover:from-lime-300 hover:to-cyan-300 text-slate-950 font-black text-sm sm:text-base shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2.5 active:scale-[0.99] disabled:opacity-60">
+          <svg id="gen-spinner" class="hidden w-5 h-5 animate-spin text-slate-950" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+          <svg id="gen-icon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
+          <span id="gen-btn-text">Generate Skrip + Nano Banana Visual + VO + Thumbnail</span>
+        </button>
+      </div>
+
+      <!-- 4. TABS: STORYBOARD | SYNC VO | THUMBNAIL -->
+      <div class="bg-studio-panel border border-studio-border rounded-2xl overflow-hidden">
+        <div class="flex border-b border-studio-border bg-studio-bg/70 overflow-x-auto">
+          <button type="button" data-tab="storyboard" class="tab-btn flex-1 py-3 px-3 text-xs sm:text-sm font-bold text-slate-950 bg-lime-400 whitespace-nowrap">Storyboard (<span id="tab-scene-count">6</span>)</button>
+          <button type="button" data-tab="sync" class="tab-btn flex-1 py-3 px-3 text-xs sm:text-sm font-bold text-slate-400 hover:text-white whitespace-nowrap">Sync VO &amp; Subtitle</button>
+          <button type="button" data-tab="thumbnail" class="tab-btn flex-1 py-3 px-3 text-xs sm:text-sm font-bold text-slate-400 hover:text-white whitespace-nowrap">Thumbnail Viral</button>
+        </div>
+
+        <div id="tab-panel-storyboard" class="tab-panel p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <p class="text-xs text-slate-400">Edit judul, narasi, panggung, atau render ulang gambar Nano Banana tiap scene.</p>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btn-regen-all-imgs" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-[11px] font-bold">🍌 Render Semua Nano Banana</button>
+              <button type="button" id="btn-test-sfx" class="px-3 py-1.5 rounded-lg bg-studio-card hover:bg-slate-800 border border-studio-border text-cyan-300 text-[11px] font-bold">Tes SFX</button>
+            </div>
+          </div>
+          <div id="storyboard-list" class="flex flex-col gap-3 max-h-[460px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div id="tab-panel-sync" class="tab-panel hidden p-4 sm:p-5 flex flex-col gap-3.5">
+          <div class="p-3.5 rounded-xl bg-studio-card border border-studio-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p id="manual-vo-name" class="text-xs font-bold text-white truncate">Upload Audio VO Sendiri (MP3 / WAV)</p>
+              <p id="manual-vo-desc" class="text-[11px] text-slate-400 truncate">RMS Speech Analyzer otomatis menyinkronkan subtitle dengan suara.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="cursor-pointer px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+                <span>Upload VO</span>
+                <input type="file" id="manual-vo-input" accept="audio/*" class="hidden" />
+              </label>
+              <button type="button" id="manual-vo-clear" class="hidden px-2.5 py-2 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs font-bold">Hapus</button>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-studio-card border border-studio-border">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-white">Fine-Tune Sync Subtitle ↔ VO</span>
+              <span id="sync-offset-label" class="text-xs font-mono font-bold text-lime-300">0 ms</span>
+            </div>
+            <input type="range" id="sync-offset-slider" min="-500" max="500" step="25" value="0" class="w-full studio-slider" />
+            <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1">
+              <span>-500ms</span>
+              <button type="button" id="btn-auto-resync" class="text-cyan-300 hover:underline font-bold">Auto Re-Sync RMS</button>
+              <span>+500ms</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex items-center justify-between p-3 rounded-xl bg-studio-card border border-studio-border cursor-pointer">
+              <div><p class="text-xs font-bold text-white">SFX Otomatis</p><p class="text-[11px] text-slate-400">Synthesizer Web Audio</p></div>
+              <input type="checkbox" id="toggle-sfx" checked class="w-4 h-4 accent-lime-400 rounded cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between p-3 rounded-xl bg-studio-card border border-studio-border cursor-pointer">
+              <div><p class="text-xs font-bold text-white">Safe Zone TikTok/Reels</p><p class="text-[11px] text-slate-400">Garis bantu pratinjau</p></div>
+              <input type="checkbox" id="toggle-safezone" class="w-4 h-4 accent-rose-400 rounded cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between p-3 rounded-xl bg-studio-card border border-studio-border cursor-pointer">
+              <div><p class="text-xs font-bold text-white">VO Browser Fallback (id-ID)</p><p class="text-[11px] text-slate-400">Bicara otomatis saat Putar</p></div>
+              <input type="checkbox" id="toggle-webspeech" checked class="w-4 h-4 accent-cyan-400 rounded cursor-pointer" />
+            </label>
+            <div class="p-3 rounded-xl bg-studio-card border border-studio-border flex items-center justify-between gap-2">
+              <div><p class="text-xs font-bold text-white">Ukuran Subtitle</p><p class="text-[11px] text-slate-400">S / M / L</p></div>
+              <div class="inline-flex rounded-lg bg-studio-bg border border-studio-border p-0.5">
+                <button type="button" data-subsize="0.82" class="subsize-btn px-2 py-1 text-[10px] font-bold rounded text-slate-400">S</button>
+                <button type="button" data-subsize="1.0" class="subsize-btn px-2 py-1 text-[10px] font-bold rounded bg-lime-400 text-slate-950">M</button>
+                <button type="button" data-subsize="1.18" class="subsize-btn px-2 py-1 text-[10px] font-bold rounded text-slate-400">L</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-panel-thumbnail" class="tab-panel hidden p-4 sm:p-5">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            <div class="md:col-span-6 flex flex-col items-center">
+              <div id="thumb-frame" class="w-full max-w-[230px] aspect-[9/16] rounded-2xl overflow-hidden bg-black ring-1 ring-white/15 shadow-2xl">
+                <canvas id="thumb-canvas" width="1080" height="1920" class="w-full h-full block object-contain"></canvas>
+              </div>
+            </div>
+            <div class="md:col-span-6 flex flex-col gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-300 mb-1">Hook Raksasa Thumbnail</label>
+                <input type="text" id="thumb-title-input" value="TIGA KALI PANGGIL!" class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-lime-400 outline-none px-3 py-2 text-xs font-extrabold text-white uppercase" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-300 mb-1">Badge Sudut</label>
+                <input type="text" id="thumb-badge-input" value="MISTERI" class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-amber-400 outline-none px-3 py-2 text-xs font-bold text-amber-300 uppercase" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-300 mb-1">Sub-Hook Singkat</label>
+                <input type="text" id="thumb-sub-input" value="Jangan pernah menoleh di rumah panggung jam 2 pagi." class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-cyan-400 outline-none px-3 py-2 text-xs text-slate-200" />
+              </div>
+              <button type="button" id="btn-download-thumb" class="mt-1 w-full py-2.5 px-4 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-lime-400/20">Download Thumbnail PNG HD</button>
+              <p class="text-[10px] text-slate-400">Rasio thumbnail mengikuti layar aktif (<strong id="thumb-ratio-label" class="text-white">9:16</strong>).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KOLOM KANAN: CANVAS PREVIEW & DIRECT EXPORT -->
+    <section class="lg:col-span-5 lg:sticky lg:top-20 flex flex-col items-center gap-4 order-1 lg:order-2">
+      <div id="stage-wrapper" class="w-full max-w-[378px] bg-studio-panel border border-studio-border rounded-3xl p-3.5 shadow-2xl shadow-black/70 transition-all duration-300">
+        <div class="flex items-center justify-between px-1 mb-2.5 text-[11px] text-slate-400">
+          <div class="flex items-center gap-1.5">
+            <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="status-text" class="font-semibold text-slate-200">Siap Diputar</span>
+          </div>
+          <span id="res-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-studio-card border border-studio-border text-lime-300 font-bold">9:16 • 1080×1920</span>
+        </div>
+
+        <div id="canvas-viewport" class="relative w-full aspect-[9/16] rounded-2xl overflow-hidden bg-black ring-1 ring-white/10 shadow-inner transition-all duration-300">
+          <canvas id="motion-canvas" width="1080" height="1920" class="w-full h-full block object-contain"></canvas>
+          <div id="safezone-overlay" class="hidden pointer-events-none absolute inset-0 z-10">
+            <div id="sz-916">
+              <div class="absolute top-0 inset-x-0 h-[10%] bg-rose-500/15 border-b border-dashed border-rose-400/70 flex items-end justify-center pb-1"><span class="text-[9px] font-mono font-bold text-rose-300 bg-black/70 px-1.5 rounded">UI ATAS</span></div>
+              <div class="absolute right-0 top-[42%] bottom-[35%] w-[16%] bg-rose-500/15 border-l border-dashed border-rose-400/70"></div>
+              <div class="absolute bottom-0 inset-x-0 h-[35%] bg-rose-500/15 border-t border-dashed border-rose-400/70 flex items-start justify-center pt-1.5"><span class="text-[9px] font-mono font-bold text-rose-300 bg-black/70 px-2 py-0.5 rounded">SAFE ZONE BAWAH (35%)</span></div>
+            </div>
+            <div id="sz-169" class="hidden">
+              <div class="absolute bottom-0 inset-x-0 h-[14%] bg-rose-500/15 border-t border-dashed border-rose-400/70 flex items-start justify-center pt-1"><span class="text-[9px] font-mono font-bold text-rose-300 bg-black/70 px-2 py-0.5 rounded">YOUTUBE PLAYER BAR</span></div>
+            </div>
+          </div>
+          <div id="export-overlay" class="hidden absolute inset-0 z-20 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+            <div class="flex items-center gap-2 mb-2"><span class="w-3 h-3 rounded-full bg-rose-500 pulse-dot"></span><span class="text-xs font-mono uppercase text-rose-400 font-bold">Rendering HD</span></div>
+            <h3 class="text-lg font-extrabold text-white mb-1">Merender Video...</h3>
+            <p class="text-xs text-slate-300 mb-4">Kanvas 60fps + SFX Semantik + Audio VO</p>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-2 border border-slate-700"><div id="export-bar" class="h-full bg-gradient-to-r from-lime-400 to-cyan-400 w-0"></div></div>
+            <span id="export-pct" class="text-xs font-mono font-bold text-lime-300">0%</span>
+          </div>
+        </div>
+
+        <div class="mt-3.5 px-1">
+          <input type="range" id="timeline-slider" min="0" max="1000" value="0" class="w-full studio-slider" />
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mt-1">
+            <span id="time-current">00:00.0</span>
+            <span id="scene-badge" class="font-sans font-bold text-slate-200">Scene 1 / 6</span>
+            <span id="time-total">00:18.0</span>
+          </div>
+        </div>
+
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <button id="btn-play" type="button" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-black text-sm active:scale-95">
+            <svg id="icon-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+            <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>
+            <span id="btn-play-label">Putar</span>
+          </button>
+          <button id="btn-replay" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-studio-card hover:bg-slate-800 border border-studio-border text-slate-200 font-bold text-sm active:scale-95">Replay</button>
+        </div>
+        <button id="btn-export" type="button" class="mt-2.5 w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-black text-sm shadow-lg shadow-lime-400/20 active:scale-95">Export Video HD (Langsung Unduh)</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    var CATEGORIES = ['Semua', 'GitHub', 'Horor & Gelap', 'Sejarah & Esai', 'Tech & Data', 'Kartun & Pop', 'Sains & Dunia'];
+
+    // 32 GAYA REFERENSI KREATORLAB
+    var BASE_STYLES_32 = [
+      { id: 'pelita', name: 'PELITA', cat: 'Horor & Gelap', desc: 'Horor kampung cahaya pelita, siluet rumah panggung & bambu', bg: ['#1E0E04', '#B45309', '#090604'], accent: '#F59E0B', text: '#FEF3C7', light: false, font: 'Playfair Display', transName: 'Lantern Flicker', sfxName: 'Api Pelita', art: 'Indonesian village horror silhouette art, glowing warm amber oil lamp lantern light on stilt house and bamboo, dark vignette, no text' },
+      { id: 'arsip', name: 'ARSIP', cat: 'Sejarah & Esai', desc: 'Kalender & berkas detektif di meja gelap, stempel merah', bg: ['#141411', '#22211C', '#0D0C09'], accent: '#DC2626', text: '#F5EFE6', light: false, font: 'Playfair Display', transName: 'Desk Slide', sfxName: 'Stempel Arsip', art: 'Detective documentary flat-lay on dark walnut desk, vintage aged paper dossier, red stamp, magnifying glass, no text' },
+      { id: 'kliping', name: 'KLIPING', cat: 'Kartun & Pop', desc: 'Kolase zine pink halftone, potongan koran & selotip', bg: ['#F472B6', '#EC4899', '#DB2777'], accent: '#FACC15', text: '#111827', light: true, font: 'Montserrat', transName: 'Stop-Motion Rip', sfxName: 'Sobek Kertas', art: 'Punk zine collage art on bright pink halftone backdrop, cut-out paper scraps, masking tape strips, no text' },
+      { id: 'geometrik', name: 'GEOMETRIK', cat: 'Sejarah & Esai', desc: 'Angka raksasa, lingkaran emas tegas & grid Swiss', bg: ['#F6F5F0', '#ECEAE1', '#E2DFD3'], accent: '#FACC15', text: '#111111', light: true, font: 'Montserrat', transName: 'Swiss Shutter', sfxName: 'Hentak Swiss', art: 'Swiss International Typographic poster art, bold primary geometric shapes, golden circle on off-white grid, no text' },
+      { id: 'cuan', name: 'CUAN', cat: 'Kartun & Pop', desc: 'Mesin cetak koin sunburst kuning-biru & maskot kapibara', bg: ['#FEF9C3', '#BAE6FD', '#FDE047'], accent: '#EF4444', text: '#111827', light: true, font: 'Montserrat', transName: 'Sunburst Pop', sfxName: 'Koin Jatuh', art: 'Playful 2D flat cartoon explainer with radial yellow-blue sunburst, cute capybara mascot and golden coins, no text' },
+      { id: 'orbit', name: 'ORBIT', cat: 'Sains & Dunia', desc: 'Tata surya antariksa navy, matahari & lintasan planet', bg: ['#0F1035', '#1D2263', '#07081C'], accent: '#FB923C', text: '#FFFFFF', light: false, font: 'Montserrat', transName: 'Warp Orbit', sfxName: 'Swoosh Orbit', art: 'Flat vector space science illustration on deep cosmic navy sky, glowing sun and dotted orbital paths, no text' },
+      { id: 'blueprint', name: 'BLUEPRINT', cat: 'Tech & Data', desc: 'Gambar teknik cetak biru putih yang tergambar otomatis', bg: ['#082C59', '#0B3D78', '#051D3D'], accent: '#38BDF8', text: '#FFFFFF', light: false, font: 'JetBrains Mono', transName: 'CAD Grid Wipe', sfxName: 'Klik Mekanik', art: 'Architectural white-line CAD blueprint drawing on deep Prussian blue engineering grid paper, isometric cutaway, no text' },
+      { id: 'sketsa', name: 'SKETSA', cat: 'Sejarah & Esai', desc: 'Coretan stickman & stabilo kuning di buku catatan bergaris', bg: ['#FBF9F2', '#F4F0E4', '#ECE6D5'], accent: '#FDE047', text: '#1E293B', light: true, font: 'Caveat', transName: 'Page Flip', sfxName: 'Gores Pena', art: 'Hand-drawn ink pen doodle and stickman illustration on lined cream notebook paper with yellow highlighter, no text' },
+      { id: 'hikayat', name: 'HIKAYAT', cat: 'Sejarah & Esai', desc: 'Layar kelir wayang kulit hangat bercahaya emas Nusantara', bg: ['#2E1605', '#A15C1B', '#1A0C02'], accent: '#FCD34D', text: '#FEF3C7', light: false, font: 'Playfair Display', transName: 'Kelir Curtain', sfxName: 'Gamelan Gong', art: 'Indonesian traditional Wayang Kulit shadow puppet theatre art on glowing golden-amber backlit screen, no text' },
+      { id: 'terminal', name: 'TERMINAL', cat: 'Tech & Data', desc: 'Layar sistem hacker hijau neon, kode OTP & matriks biner', bg: ['#020A05', '#061A0D', '#010502'], accent: '#22C55E', text: '#DCFCE7', light: false, font: 'JetBrains Mono', transName: 'CRT Glitch', sfxName: 'Beep Sistem', art: 'Retro green-on-black CRT computer terminal illustration, glowing neon green wireframe cybersecurity UI, no text' },
+      { id: 'cair', name: 'CAIR', cat: 'Sains & Dunia', desc: 'Gelembung fluida ungu-pink neon melayang di ruang gelap', bg: ['#0E0A24', '#1F1445', '#090717'], accent: '#8B5CF6', text: '#FFFFFF', light: false, font: 'Montserrat', transName: 'Liquid Wave', sfxName: 'Tetes Air', art: '3D glossy liquid glassmorphism art on deep indigo backdrop, floating translucent purple and magenta spheres, no text' },
+      { id: 'flatlife', name: 'FLATLIFE', cat: 'Kartun & Pop', desc: 'Grafik balok perbandingan & ilustrasi karakter vektor flat', bg: ['#FEF7EA', '#F7ECDA', '#EFE0C6'], accent: '#F97316', text: '#1F2937', light: true, font: 'Montserrat', transName: 'Clean Slide', sfxName: 'Pop Ceria', art: 'Modern friendly 2D flat vector character illustration on warm pastel cream backdrop, Vox explainer vibe, no text' },
+      { id: 'lantang', name: 'LANTANG', cat: 'Horor & Gelap', desc: 'Tipografi raksasa menghentak di hitam pekat + merah menyala', bg: ['#050505', '#111111', '#000000'], accent: '#F9411E', text: '#FFFFFF', light: false, font: 'Anton', transName: 'Slam Flash', sfxName: 'Bass Impact', art: 'High-contrast brutalist editorial art on pitch black background with stark crimson red dramatic spotlight, no text' },
+      { id: 'peta', name: 'PETA', cat: 'Sains & Dunia', desc: 'Peta geografi kepulauan kuning-biru muda dengan pin lokasi', bg: ['#DCE8EC', '#CFE0E6', '#C2D7DF'], accent: '#EF4444', text: '#0F172A', light: true, font: 'Playfair Display', transName: 'Map Pan', sfxName: 'Ping Radar', art: 'Clean editorial cartography map illustration in muted teal ocean and warm ochre islands, dotted routes, no text' },
+      { id: 'kaset', name: 'KASET', cat: 'Sejarah & Esai', desc: 'Rekaman TV 90-an biru radial, kaset VHS & HUD PLAY/SP', bg: ['#1E3A8A', '#1D4ED8', '#0F172A'], accent: '#FACC15', text: '#FFFFFF', light: false, font: 'JetBrains Mono', transName: 'VHS Tracking', sfxName: 'Static VHS', art: '1990s retro VHS broadcast TV illustration, cobalt blue radial studio backdrop, subtle CRT scanlines, no text' },
+      { id: 'lempung', name: 'LEMPUNG', cat: 'Kartun & Pop', desc: 'Dunia plastisin 3D hangat dengan bayangan lembut', bg: ['#D9E8E4', '#C4DBD5', '#B0CDC5'], accent: '#F59E0B', text: '#1E293B', light: true, font: 'Montserrat', transName: 'Squish Bounce', sfxName: 'Squish Clay', art: 'Tactile handmade 3D polymer claymation diorama, soft rounded pastel plasticine characters, warm softbox light, no text' },
+      { id: 'piksel', name: 'PIKSEL', cat: 'Kartun & Pop', desc: 'Quest game RPG 16-bit biru starburst & kotak dialog', bg: ['#1E296B', '#283A8F', '#111842'], accent: '#FACC15', text: '#FFFFFF', light: false, font: 'Press Start 2P', transName: '8-Bit Pixelate', sfxName: 'Chiptune RPG', art: '16-bit SNES RPG pixel art scene, crisp blocky sprites, vibrant retro blue starburst backdrop, no text' },
+      { id: 'titik', name: 'TITIK', cat: 'Tech & Data', desc: 'Ribuan titik statistik cyan & merah di kanvas gelap', bg: ['#060B0F', '#0C161D', '#030608'], accent: '#22D3EE', text: '#F8FAFC', light: false, font: 'JetBrains Mono', transName: 'Matrix Scatter', sfxName: 'Tick Data', art: 'Minimalist dark data visualization art made of thousands of glowing cyan and crimson micro-dots, no text' },
+      { id: 'mabar', name: 'MABAR', cat: 'Kartun & Pop', desc: 'Layar gacha game online langit biru & avatar kotak', bg: ['#38BDF8', '#7DD3FC', '#0284C7'], accent: '#FACC15', text: '#FFFFFF', light: false, font: 'Montserrat', transName: 'Gacha Burst', sfxName: 'Gacha Win', art: 'Vibrant blocky voxel online game world illustration, bright sky blue clouds, green grass cubes, no text' },
+      { id: 'babad', name: 'BABAD', cat: 'Sejarah & Esai', desc: 'Sejarah kocak sunburst krem-oranye & tokoh chibi', bg: ['#FDE6D2', '#FAD2B4', '#F5BC95'], accent: '#B91C1C', text: '#1C1917', light: true, font: 'Montserrat', transName: 'Scroll Roll', sfxName: 'Genderang', art: 'Humorous historical chibi cartoon illustration on warm peach sunburst backdrop with bold dark outlines, no text' },
+      { id: 'semesta', name: 'SEMESTA', cat: 'Sains & Dunia', desc: 'Buku sains & mitologi bergambar di bawah langit berbintang', bg: ['#0B1D36', '#163159', '#071224'], accent: '#F59E0B', text: '#FEF3C7', light: false, font: 'Playfair Display', transName: 'Starlight Iris', sfxName: 'Chime Langit', art: 'Enchanting illustrated science book art under starry midnight sky, golden glowing motifs, gouache texture, no text' },
+      { id: 'tubuh', name: 'TUBUH', cat: 'Sains & Dunia', desc: 'Sel, otak kartun pink & alarm peringatan dalam tubuh', bg: ['#F9A8D4', '#F472B6', '#EC4899'], accent: '#DC2626', text: '#FFFFFF', light: false, font: 'Montserrat', transName: 'Alarm Pulse', sfxName: 'Detak Jantung', art: 'Cute anthropomorphic 2D cartoon biology illustration inside human body, pastel pink brain character, no text' },
+      { id: 'chat', name: 'CHAT', cat: 'Tech & Data', desc: 'Layar smartphone detail pesan di kamar gelap malam hari', bg: ['#111827', '#1E293B', '#090D16'], accent: '#FACC15', text: '#F8FAFC', light: false, font: 'Inter', transName: 'Phone Slide Up', sfxName: 'Ping Chat', art: 'Cozy moody midnight bedroom illustration with glowing smartphone light, modern clean 2D flat style, no text' },
+      { id: 'angka', name: 'ANGKA', cat: 'Sains & Dunia', desc: 'Matematika angka tebal & tokoh garis di atas penggaris', bg: ['#F3F1E8', '#EAE7DB', '#E0DCCB'], accent: '#10B981', text: '#18181B', light: true, font: 'Montserrat', transName: 'Ruler Slide', sfxName: 'Klik Kalkulator', art: 'Minimalist playful math explainer illustration on warm cream paper with wooden ruler and emerald accents, no text' },
+      { id: 'papan', name: 'PAPAN', cat: 'Sains & Dunia', desc: 'Papan tulis hijau kelas hangat, kapur & tongkat guru', bg: ['#204A38', '#173729', '#0F241B'], accent: '#FDE047', text: '#FFFFFF', light: false, font: 'Caveat', transName: 'Chalk Erase', sfxName: 'Gores Kapur', art: 'Warm nostalgic classroom green chalkboard illustration, white and yellow hand-drawn chalk sketches, no text' },
+      { id: 'midnight', name: 'MIDNIGHT', cat: 'Horor & Gelap', desc: 'Simulasi tengah malam gelap dengan banyak mata mengintip', bg: ['#070C1C', '#0F1A3B', '#040712'], accent: '#F97316', text: '#F8FAFC', light: false, font: 'Inter', transName: 'Shadow Fade', sfxName: 'Sub Bass Gelap', art: 'Tense midnight social-media simulation illustration, deep indigo darkness with subtle glowing eyes, no text' },
+      { id: 'miniatur', name: 'MINIATUR', cat: 'Sains & Dunia', desc: 'Kota mini isometrik 3D pastel di atas kanvas krem hangat', bg: ['#FCF9EF', '#F6F1DF', '#EEE7CE'], accent: '#6366F1', text: '#1E293B', light: true, font: 'Montserrat', transName: 'Iso Zoom', sfxName: 'Klik Miniatur', art: 'Charming 3D isometric miniature diorama city on soft cream background, tiny pastel buildings and trees, no text' },
+      { id: 'tajuk', name: 'TAJUK', cat: 'Sejarah & Esai', desc: 'Video esai majalah berita editorial & lingkaran kuning', bg: ['#E6ECE5', '#DAE3D8', '#CDD9CB'], accent: '#FACC15', text: '#1F2937', light: true, font: 'Playfair Display', transName: 'Editorial Split', sfxName: 'Sting Berita', art: 'Prestige news magazine editorial essay illustration, textured risograph portrait silhouette on sage cream, no text' },
+      { id: 'konglo', name: 'KONGLO', cat: 'Sejarah & Esai', desc: 'Dokumenter kerajaan bisnis & benteng bercahaya senja', bg: ['#D97742', '#F5B076', '#B56338'], accent: '#FACC15', text: '#FFFFFF', light: false, font: 'Montserrat', transName: 'Cinematic Pan', sfxName: 'Terompet Senja', art: 'Warm sunset documentary 2D vector illustration, burnt orange dusk sky, historical fortress silhouettes, no text' },
+      { id: 'batin', name: 'BATIN', cat: 'Sejarah & Esai', desc: 'Ilustrasi tinta psikologi ala kafe retro lantai catur', bg: ['#F2EBD9', '#E8DFC8', '#DDD1B4'], accent: '#DC2626', text: '#1C1917', light: true, font: 'Caveat', transName: 'Ink Sweep', sfxName: 'Kuas Tinta', art: 'Vintage European cafe ink-and-watercolor psychology illustration on warm parchment paper, checkered floor, no text' },
+      { id: 'senyap', name: 'SENYAP', cat: 'Horor & Gelap', desc: 'Horor kota dingin: lampu jalan berkabut & siluet gang', bg: ['#090C10', '#161C24', '#050709'], accent: '#FDE68A', text: '#E2E8F0', light: false, font: 'Playfair Display', transName: 'Fog Dissolve', sfxName: 'Angin Senyap', art: 'Cold atmospheric urban horror illustration, misty empty night alley illuminated by flickering streetlamp, no text' },
+      { id: 'merinding', name: 'MERINDING', cat: 'Horor & Gelap', desc: 'Horor remaja kartun di kamar malam hujan menatap HP', bg: ['#1E1B3A', '#312E5E', '#110F24'], accent: '#34D399', text: '#FFFFFF', light: false, font: 'Montserrat', transName: 'Lightning Flash', sfxName: 'Petir Hujan', art: 'Modern teen horror cartoon illustration, character in hoodie holding glowing phone in dark rainy bedroom, no text' }
+    ];
+
+    // 40 GAYA MOTION EXPLAINER & MOTION GRAPHIC POPULER GITHUB (TERPASANG OTOMATIS!)
+    var GITHUB_BUILTIN_40 = [
+      ['manim_3b1b', 'MANIM 3B1B', 'Sains & Dunia', 'Matematika & vektor bercahaya ala 3Blue1Brown', ['#080C14','#101B2E','#04060A'], '#58C4DD', '#FFFFFF', false, 'JetBrains Mono', 'blueprint', 'Minimalist 3Blue1Brown mathematical vector visualization on pitch black canvas, glowing cyan curves and geometric transformations, no text'],
+      ['remotion_saas', 'REMOTION SAAS', 'Tech & Data', 'Motion UI produk modern gelap ala Apple/Linear', ['#09090B','#18181B','#0F172A'], '#818CF8', '#FFFFFF', false, 'Inter', 'chat', 'Sleek dark mode SaaS motion graphic UI showcase, glowing indigo glass cards and smooth geometric lighting, no text'],
+      ['motion_canvas', 'MOTION CANVAS', 'Tech & Data', 'Diagram kode & alur sistem prosedural bersih', ['#141418','#1E1E28','#0D0D12'], '#F472B6', '#F8FAFC', false, 'JetBrains Mono', 'terminal', 'Clean procedural technical diagram art on dark charcoal studio canvas, pastel pink and cyan glowing nodes, no text'],
+      ['kurzgesagt_flat', 'KURZGESAGT', 'Sains & Dunia', 'Vektor sains antariksa warna jenuh tanpa outline', ['#0B1026','#1D1E4F','#090B1A'], '#FF5E7E', '#FFFFFF', false, 'Montserrat', 'orbit', 'Vibrant Kurzgesagt flat vector science illustration, saturated turquoise orange and magenta cosmic shapes, crisp gradients, no text'],
+      ['vox_explainer', 'VOX EXPLAINER', 'Sejarah & Esai', 'Jurnalisme visual kuning stabilo & kolase data', ['#F5F2EB','#EBE6DA','#DFD8C8'], '#FACC15', '#18181B', true, 'Montserrat', 'tajuk', 'Vox media documentary explainer style, crisp editorial paper collage with bold yellow highlight bars and charts, no text'],
+      ['johnny_harris', 'PETA HARRIS', 'Sejarah & Esai', 'Peta satelit dokumenter, garis merah & lensa kamera', ['#1A2026','#263038','#111519'], '#EF4444', '#F8FAFC', false, 'Playfair Display', 'peta', 'Cinematic geopolitical documentary map aesthetic, vintage dark topographic relief with bold crimson route lines, no text'],
+      ['magnates_noir', 'MAGNATES NOIR', 'Horor & Gelap', 'Dokumenter bisnis sinematik gelap emas & kertas sobek', ['#0C0A09','#1C1917','#050504'], '#D97706', '#FEF3C7', false, 'Playfair Display', 'arsip', 'High-stakes business documentary noir aesthetic, dramatic golden rim lighting, vintage monochrome collage textures, no text'],
+      ['iman_mono', 'IMAN MONO', 'Horor & Gelap', 'Estetika monokrom kontras tinggi & tekstur film 35mm', ['#0A0A0A','#171717','#000000'], '#E5E7EB', '#FFFFFF', false, 'Montserrat', 'lantang', 'Ultra-clean monochrome editorial cinema frame, crisp white dramatic light beam on charcoal film grain background, no text'],
+      ['ali_whiteboard', 'WHITEBOARD', 'Sains & Dunia', 'Papan tulis putih bersih, spidol warna & sketsa iPad', ['#FFFFFF','#F8FAFC','#F1F5F9'], '#2563EB', '#0F172A', true, 'Caveat', 'sketsa', 'Clean Apple Pencil iPad whiteboard explainer sketch on bright white canvas, blue and orange marker doodles, no text'],
+      ['doodle_stickman', 'STICKMAN', 'Kartun & Pop', 'Karakter garis ekspresif humoris ala Casually Explained', ['#FAFAFA','#F4F4F5','#E4E4E7'], '#18181B', '#18181B', true, 'Caveat', 'angka', 'Charming minimalist stickman comedy explainer illustration, bold black ink strokes with single red accent prop, no text'],
+      ['macintosh_1984', 'MAC 1984', 'Tech & Data', 'Antarmuka komputer retro 1-bit pixel klasik', ['#E5E5E5','#D4D4D4','#C4C4C4'], '#171717', '#171717', true, 'Press Start 2P', 'piksel', 'Classic 1984 Macintosh 1-bit dithered monochrome retro computer GUI illustration, crisp pixel windows, no text'],
+      ['hud_hologram', 'HUD HOLOGRAM', 'Tech & Data', 'Layar hologram sci-fi biru cyan & radar futuristik', ['#020B16','#061B33','#01060D'], '#06B6D4', '#ECFEFF', false, 'JetBrains Mono', 'blueprint', 'Futuristic translucent cyan sci-fi HUD hologram projection in dark high-tech lab, glowing circular telemetry rings, no text'],
+      ['wireframe_3d', 'WIREFRAME 3D', 'Tech & Data', 'Jaring poligon 3D neon ungu-cyan di grid perspektif', ['#090418','#150A33','#05020D'], '#C084FC', '#FFFFFF', false, 'JetBrains Mono', 'terminal', 'Retro-futuristic 3D glowing polygon wireframe mesh floating over luminous perspective horizon grid, no text'],
+      ['data_jurnalis', 'DATA JURNALIS', 'Tech & Data', 'Infografis majalah The Economist / FT bersih & kredibel', ['#FBF8F1','#F3EDE0','#EAE1CE'], '#DC2626', '#111827', true, 'Playfair Display', 'geometrik', 'Refined financial journalism editorial infographic art on warm cream paper, clean crimson and navy data motifs, no text'],
+      ['papan_detektif', 'KASUS BENANG', 'Horor & Gelap', 'Papan gabus penyelidikan dengan foto & benang merah', ['#2E1F14','#452E1E','#1C130C'], '#EF4444', '#FEF3C7', false, 'JetBrains Mono', 'arsip', 'Crime investigation corkboard with pinned polaroid clues connected by taut red string under moody desk lamp, no text'],
+      ['neo_brutalism', 'NEO BRUTAL', 'Kartun & Pop', 'Blok warna berani, garis hitam tebal & bayangan solid', ['#FEF08A','#FDE047','#FACC15'], '#EF4444', '#111111', true, 'Montserrat', 'kliping', 'Bold Neo-Brutalism graphic poster art, thick black outlines, hard drop shadows, vibrant yellow crimson and cobalt blocks, no text'],
+      ['paper_cutout_3d', 'PAPER CUT 3D', 'Kartun & Pop', 'Lapisan kertas potongan 3D bertumpuk dengan bayangan lembut', ['#FFF7ED','#FFEDD5','#FED7AA'], '#EA580C', '#431407', true, 'Montserrat', 'lempung', 'Layered 3D paper-cut shadowbox diorama art, tactile craft paper depth with soft directional studio shadows, no text'],
+      ['bauhaus_swiss', 'BAUHAUS', 'Sejarah & Esai', 'Komposisi geometri klasik merah-biru-kuning ala Jerman', ['#F4F1EA','#EAE5DA','#DDD6C7'], '#DC2626', '#111111', true, 'Montserrat', 'geometrik', 'Classic Bauhaus geometric art composition, balanced primary red blue and yellow circles triangles and bars on cream paper, no text'],
+      ['risograph_zine', 'RISOGRAPH', 'Kartun & Pop', 'Cetakan tinta riso dua warna bertekstur retro indie', ['#FFF1F2','#FFE4E6','#FECDD3'], '#2563EB', '#1E1B4B', true, 'Montserrat', 'kliping', 'Indie two-tone Risograph print illustration in fluorescent pink and cobalt blue ink, tactile halftone grain texture, no text'],
+      ['isometric_tech', 'ISO TECH 3D', 'Tech & Data', 'Ilustrasi server, cloud & startup isometrik 3D bersih', ['#0F172A','#1E293B','#090E1A'], '#38BDF8', '#F8FAFC', false, 'Inter', 'miniatur', 'Crisp 3D isometric technology startup illustration, glowing floating cloud servers and clean neon data pipes, no text'],
+      ['dark_academia', 'DARK ACADEMIA', 'Sejarah & Esai', 'Perpustakaan tua klasik, lilin hangat & kertas perkamen', ['#1A1410','#2B211A','#0F0B09'], '#D97706', '#F5E6D3', false, 'Playfair Display', 'pelita', 'Moody Dark Academia oil-sketch illustration, antique library books, warm candlelight glow and brass compass, no text'],
+      ['chalkboard_edu', 'CHALK EDU', 'Sains & Dunia', 'Diagram papan tulis kapur warna-warni kelas sains', ['#163024','#1E4231','#0E1F17'], '#FDE047', '#F8FAFC', false, 'Caveat', 'papan', 'Detailed pastel chalk science diagram drawn on dark slate blackboard with soft chalk dust smudges, no text'],
+      ['anime_cel', 'ANIME CEL', 'Kartun & Pop', 'Gaya anime 2D modern, langit dramatis & bayangan cel tajam', ['#1E1B4B','#312E81','#0F172A'], '#F43F5E', '#FFFFFF', false, 'Montserrat', 'merinding', 'Modern Japanese anime key visual illustration, crisp cel shading, dramatic twilight clouds and luminous rim light, no text'],
+      ['cat_air', 'CAT AIR', 'Sejarah & Esai', 'Lukisan cat air lembut buku cerita puitis & hangat', ['#FAF7F2','#F2ECE1','#E8DFCF'], '#0D9488', '#1C1917', true, 'Playfair Display', 'batin', 'Delicate storybook watercolor and gouache illustration on textured cold-press paper, soft poetic washes, no text'],
+      ['low_poly_3d', 'LOW POLY 3D', 'Sains & Dunia', 'Dunia poligon 3D sudut tajam ala game indie modern', ['#0C4A6E','#0369A1','#082F49'], '#34D399', '#FFFFFF', false, 'Montserrat', 'miniatur', 'Stylized 3D low-poly geometric landscape diorama, crisp faceted shading and vibrant atmospheric sunlight, no text'],
+      ['lofi_malam', 'LO-FI MALAM', 'Horor & Gelap', 'Kamar belajar malam hujan neon ungu-jingga yang santai', ['#18102B','#2A1B4D','#0F091C'], '#F59E0B', '#F8FAFC', false, 'Inter', 'merinding', 'Cozy Lo-Fi hip-hop midnight study room illustration, warm desk lamp, rain streaks on purple window skyline, no text'],
+      ['pixel_rpg_16', 'RPG 16-BIT', 'Kartun & Pop', 'Dunia fantasi pixel art petualangan & peti harta', ['#132A13','#1B4332','#081C15'], '#FACC15', '#ECFDF5', false, 'Press Start 2P', 'piksel', 'Vibrant 16-bit fantasy RPG pixel art environment with glowing treasure chest and emerald pixel foliage, no text'],
+      ['origami_lipat', 'ORIGAMI', 'Sains & Dunia', 'Bentuk lipatan kertas origami tajam di studio pastel', ['#EFF6FF','#DBEAFE','#BFDBFE'], '#2563EB', '#0F172A', true, 'Montserrat', 'lempung', 'Clean sculptural origami folded paper art floating in bright pastel studio lighting with crisp crease shadows, no text'],
+      ['nusantara_pop', 'NUSANTARA POP', 'Kartun & Pop', 'Ornamen batik modern pop kontras cerah & ilustratif', ['#7C2D12','#9A3412','#431407'], '#FACC15', '#FEF3C7', false, 'Montserrat', 'hikayat', 'Contemporary Indonesian pop-art illustration blending modern geometric batik motifs with vibrant golden sunlight, no text'],
+      ['wayang_neon', 'WAYANG NEON', 'Horor & Gelap', 'Siluet wayang futuristik bercahaya neon cyan-magenta', ['#090514','#1A0B2E','#04020A'], '#EC4899', '#F8FAFC', false, 'Playfair Display', 'hikayat', 'Cyberpunk Nusantara shadow art combining traditional Wayang silhouettes with glowing magenta and cyan neon laser light, no text'],
+      ['kinetic_swiss', 'SWISS KINETIC', 'Sejarah & Esai', 'Desain tipografi modern merah-putih super bersih', ['#DC2626','#B91C1C','#991B1B'], '#FFFFFF', '#FFFFFF', false, 'Anton', 'geometrik', 'Bold Swiss modernist poster illustration in stark vermilion red and pure white minimal geometric symbolism, no text'],
+      ['cyber_vapor', 'VAPORWAVE', 'Kartun & Pop', 'Estetika retro 80-an matahari neon, palem & patung', ['#2E1065','#6B21A8','#1E1B4B'], '#22D3EE', '#FFFFFF', false, 'Montserrat', 'kaset', '1980s Synthwave vaporwave illustration, glowing segmented neon sunset over chrome grid horizon and palm silhouettes, no text'],
+      ['glass_morph', 'GLASSMORPH', 'Tech & Data', 'Kaca buram transparan 3D dengan cahaya aurora lembut', ['#0F172A','#1E1B4B','#020617'], '#38BDF8', '#FFFFFF', false, 'Inter', 'cair', 'Modern frosted glassmorphism 3D abstract shapes with iridescent aurora light refractions on deep navy backdrop, no text'],
+      ['koran_klasik', 'KORAN KLASIK', 'Sejarah & Esai', 'Halaman surat kabar abad ke-20 bertekstur cetak hitam', ['#EAE4D3','#DED6C1','#D1C7AE'], '#1C1917', '#1C1917', true, 'Playfair Display', 'arsip', 'Vintage 1920s engraved newspaper etching illustration on aged newsprint paper texture with crisp ink hatching, no text'],
+      ['clay_studio', 'CLAY STUDIO', 'Kartun & Pop', 'Karakter 3D plastisin mengkilap cerah ala Blender', ['#FDF2F8','#FCE7F3','#FBCFE8'], '#EC4899', '#500724', true, 'Montserrat', 'lempung', 'Cute 3D glossy Blender clay icon art floating in soft pink pastel studio with dreamy studio rim lighting, no text'],
+      ['horror_vhs', 'VHS HOROR', 'Horor & Gelap', 'Rekaman kamera malam ber-noise & lampu senter redup', ['#050806','#0D140F','#020302'], '#22C55E', '#DCFCE7', false, 'JetBrains Mono', 'kaset', 'Found-footage night-vision camcorder horror aesthetic, grainy dark emerald infrared shadows and eerie hallway, no text'],
+      ['scifi_cockpit', 'COCKPIT AI', 'Tech & Data', 'Interior kokpit pesawat luar angkasa & layar radar', ['#030712','#0F172A','#172554'], '#F97316', '#F8FAFC', false, 'JetBrains Mono', 'orbit', 'High-tech starship cockpit dashboard view looking out into glowing deep-space nebula with amber tactical lights, no text'],
+      ['comic_halftone', 'KOMIK POP', 'Kartun & Pop', 'Panel komik aksi Amerika penuh titik halftone cerah', ['#1D4ED8','#2563EB','#1E3A8A'], '#FACC15', '#FFFFFF', false, 'Anton', 'babad', 'Dynamic vintage pop-art comic book action illustration with Ben-Day halftone dots, bold black ink lines, no text'],
+      ['minimal_apple', 'MINIMAL PRO', 'Tech & Data', 'Gaya presentasi produk putih perak super bersih & elegan', ['#F8FAFC','#F1F5F9','#E2E8F0'], '#0F172A', '#0F172A', true, 'Inter', 'flatlife', 'Ultra-minimalist high-key industrial product design studio render, pure soft white lighting and subtle silver reflections, no text'],
+      ['doc_gold', 'DOKUMENTER', 'Sejarah & Esai', 'Sinematografi dokumenter Netflix gelap beraksen emas', ['#0A0A0C','#16161C','#050507'], '#F59E0B', '#FFFFFF', false, 'Playfair Display', 'konglo', 'Prestige cinematic streaming documentary art, moody chiaroscuro lighting, rich amber gold bokeh and dramatic depth, no text']
+    ];
+
+    var STYLES_ALL = [];
+    var STYLE_ART_MAP = {};
+
+    function registerStyleItem(raw, isGH) {
+      var obj = {
+        id: raw.id,
+        name: raw.name,
+        cat: raw.cat || 'GitHub',
+        desc: raw.desc || 'Gaya visual kustom',
+        bg: Array.isArray(raw.bg) && raw.bg.length >= 3 ? raw.bg : ['#0F172A', '#1E293B', '#090D16'],
+        accent: raw.accent || '#38BDF8',
+        text: raw.text || '#FFFFFF',
+        light: !!raw.light,
+        font: raw.font || 'Montserrat',
+        transName: raw.transName || 'Dynamic Cut',
+        sfxName: raw.sfxName || 'Synth Cue',
+        presetRef: raw.presetRef || raw.id,
+        isGitHub: !!isGH
+      };
+      STYLES_ALL.push(obj);
+      STYLE_ART_MAP[obj.id] = raw.art || 'Editorial motion graphic illustration, crisp modern aesthetic, no text';
+    }
+
+    BASE_STYLES_32.forEach(function (s) { registerStyleItem(s, false); });
+    GITHUB_BUILTIN_40.forEach(function (g) {
+      registerStyleItem({
+        id: g[0], name: g[1], cat: g[2], desc: g[3], bg: g[4], accent: g[5], text: g[6], light: g[7],
+        font: g[8], presetRef: g[9], transName: 'GH ' + g[9].toUpperCase(), sfxName: 'SFX ' + g[1], art: g[10]
+      }, true);
+    });
+
+    var STAGE_LAYOUTS = [
+      { id: 'full_cinematic', label: 'Sinematik Full-Bleed' },
+      { id: 'floating_polaroid', label: 'Kolase Polaroid & Tape' },
+      { id: 'hud_data_overlay', label: 'HUD Data & Grafik Overlay' },
+      { id: 'split_versus', label: 'Split Clash (VS)' },
+      { id: 'chat_alert_stage', label: 'Layar HP & Peringatan' },
+      { id: 'editorial_poster', label: 'Poster Editorial & Checklist' }
+    ];
+
+    var VOICE_PROFILES = {
+      santai_tongkrongan: { voiceName: 'Zubenelgenubi', rate: 0.98, prompt: 'Bacakan dengan gaya pria Indonesia santai seperti ngobrol rileks di warkop:' },
+      kalem_hangat: { voiceName: 'Vindemiatrix', rate: 0.94, prompt: 'Bacakan dengan suara wanita Indonesia yang kalem, hangat, lembut, dan tenang:' },
+      podcast_malam: { voiceName: 'Gacrux', rate: 0.92, prompt: 'Bacakan dengan suara berat, santai, dan intim seperti host podcast malam:' },
+      storyteller_santai: { voiceName: 'Sulafat', rate: 0.96, prompt: 'Bacakan dengan gaya storyteller santai, ramah, dan mengalir:' },
+      lofi_soft: { voiceName: 'Achernar', rate: 0.90, prompt: 'Bacakan dengan nada pelan, reflektif, dan menenangkan:' },
+      pria_tegas: { voiceName: 'Orus', rate: 1.12, prompt: 'Bacakan dengan suara pria tegas, cepat, dan punchy:' },
+      enerjik_ceria: { voiceName: 'Puck', rate: 1.14, prompt: 'Bacakan dengan gaya ceria, antusias, dan energik:' },
+      tanpa_vo: { voiceName: null, rate: 1.0, prompt: '' }
+    };
+
+    var MOOD_TINTS = {
+      tegang: { label: 'Tegang / Horor', tint: 'rgba(220,38,38,0.24)' },
+      misteri: { label: 'Misteri / Gelap', tint: 'rgba(245,158,11,0.22)' },
+      data: { label: 'Data / Fakta', tint: 'rgba(14,165,233,0.22)' },
+      optimis: { label: 'Solusi / Positif', tint: 'rgba(16,185,129,0.22)' },
+      reflektif: { label: 'Reflektif / Santai', tint: 'rgba(139,92,246,0.22)' }
+    };
+
+    var state = {
+      aspectRatio: '9:16',
+      selectedStyle: 'auto',
+      resolvedStyleId: 'pelita',
+      selectedCategory: 'Semua',
+      searchQuery: '',
+      selectedVoice: 'santai_tongkrongan',
+      subtitleStyle: 'kreator_pill',
+      subtitleScale: 1.0,
+      adaptiveGradient: true,
+      aiImagesEnabled: true,
+      syncOffsetMs: 0,
+      sfxEnabled: true,
+      safezoneEnabled: false,
+      webSpeechEnabled: true,
+      apiKey: '',
+      worldAnchor: '',
+      scenes: [],
+      totalDuration: 18.0,
+      currentTime: 0,
+      isPlaying: false,
+      isExporting: false,
+      isGenerating: false,
+      lastTs: 0,
+      lastSceneIdx: -1,
+      voBuffer: null,
+      voSource: null,
+      audioStartTime: 0,
+      audioPlayOffset: 0
+    };
+
+    function getDims() {
+      return state.aspectRatio === '16:9' ? { W: 1920, H: 1080, isLandscape: true } : { W: 1080, H: 1920, isLandscape: false };
+    }
+    function getStyleObj(id) {
+      for (var i = 0; i < STYLES_ALL.length; i++) if (STYLES_ALL[i].id === id) return STYLES_ALL[i];
+      return STYLES_ALL[0];
+    }
+
+    // DOM Elements
+    var canvas = document.getElementById('motion-canvas');
+    var ctx = canvas.getContext('2d', { alpha: false });
+    var thumbCanvas = document.getElementById('thumb-canvas');
+    var tCtx = thumbCanvas.getContext('2d', { alpha: false });
+    var ideaInput = document.getElementById('idea-input');
+    var styleSearch = document.getElementById('style-search');
+    var categoryBar = document.getElementById('category-bar');
+    var styleGrid = document.getElementById('style-grid');
+    var voiceSelect = document.getElementById('voice-select');
+    var subtitleSelect = document.getElementById('subtitle-select');
+    var voStatusPill = document.getElementById('vo-status-pill');
+    var btnGenerateAll = document.getElementById('btn-generate-all');
+    var genSpinner = document.getElementById('gen-spinner');
+    var genIcon = document.getElementById('gen-icon');
+    var genBtnText = document.getElementById('gen-btn-text');
+    var storyboardList = document.getElementById('storyboard-list');
+    var tabSceneCount = document.getElementById('tab-scene-count');
+    var timelineSlider = document.getElementById('timeline-slider');
+    var timeCurrentEl = document.getElementById('time-current');
+    var timeTotalEl = document.getElementById('time-total');
+    var sceneBadgeEl = document.getElementById('scene-badge');
+    var statusDot = document.getElementById('status-dot');
+    var statusText = document.getElementById('status-text');
+    var btnPlay = document.getElementById('btn-play');
+    var btnPlayLabel = document.getElementById('btn-play-label');
+    var iconPlay = document.getElementById('icon-play');
+    var iconPause = document.getElementById('icon-pause');
+    var btnReplay = document.getElementById('btn-replay');
+    var btnExport = document.getElementById('btn-export');
+    var headerExportBtn = document.getElementById('header-export-btn');
+    var safezoneOverlay = document.getElementById('safezone-overlay');
+    var exportOverlay = document.getElementById('export-overlay');
+    var exportBar = document.getElementById('export-bar');
+    var exportPct = document.getElementById('export-pct');
+    var stageWrapper = document.getElementById('stage-wrapper');
+    var canvasViewport = document.getElementById('canvas-viewport');
+    var resBadge = document.getElementById('res-badge');
+    var thumbFrame = document.getElementById('thumb-frame');
+    var thumbTitleInput = document.getElementById('thumb-title-input');
+    var thumbBadgeInput = document.getElementById('thumb-badge-input');
+    var thumbSubInput = document.getElementById('thumb-sub-input');
+    var thumbRatioLabel = document.getElementById('thumb-ratio-label');
+    var detectedMoodBadge = document.getElementById('detected-mood-badge');
+    var sceneGenProgressWrap = document.getElementById('scene-gen-progress-wrap');
+    var sceneGenProgressText = document.getElementById('scene-gen-progress-text');
+    var sceneGenProgressPct = document.getElementById('scene-gen-progress-pct');
+    var sceneGenProgressBar = document.getElementById('scene-gen-progress-bar');
+
+    function showToast(msg, type) {
+      var box = document.getElementById('toast-container');
+      if (!box) return;
+      var cls = { info: 'bg-studio-card border-cyan-500/50 text-slate-100', success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100', warning: 'bg-amber-950/95 border-amber-500/50 text-amber-100', error: 'bg-rose-950/95 border-rose-500/50 text-rose-100' };
+      var el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold backdrop-blur-md transition-all duration-300 opacity-0 translate-y-2 ' + (cls[type] || cls.info);
+      el.textContent = msg;
+      box.appendChild(el);
+      requestAnimationFrame(function () { el.classList.remove('opacity-0', 'translate-y-2'); });
+      setTimeout(function () { el.classList.add('opacity-0', '-translate-y-2'); setTimeout(function () { el.remove(); }, 300); }, 3400);
+    }
+
+    // WEB AUDIO SFX + VO ENGINE
+    var audioCtx = null, masterGain = null, mediaStreamDest = null;
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.88;
+          mediaStreamDest = audioCtx.createMediaStreamDestination();
+          masterGain.connect(audioCtx.destination);
+          masterGain.connect(mediaStreamDest);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+    function playOsc(wave, f1, f2, dur, vol, delay) {
+      if (!audioCtx) return;
+      var now = audioCtx.currentTime + (delay || 0);
+      var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = wave; osc.frequency.setValueAtTime(f1, now);
+      if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(vol, now + Math.min(0.02, dur * 0.25));
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + dur + 0.03);
+    }
+    function playNoise(dur, f1, f2, q, vol, ftype, delay) {
+      if (!audioCtx) return;
+      var now = audioCtx.currentTime + (delay || 0);
+      var len = Math.max(256, Math.floor(audioCtx.sampleRate * dur));
+      var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      var ch = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+      var src = audioCtx.createBufferSource(); src.buffer = buf;
+      var filt = audioCtx.createBiquadFilter(); filt.type = ftype || 'bandpass'; filt.Q.value = q || 1.5;
+      filt.frequency.setValueAtTime(f1, now); filt.frequency.exponentialRampToValueAtTime(Math.max(30, f2), now + dur);
+      var g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(vol, now + Math.min(0.03, dur * 0.25)); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(filt); filt.connect(g); g.connect(masterGain); src.start(now); src.stop(now + dur + 0.03);
+    }
+    function playStyleSFX(styleId) {
+      if (!state.sfxEnabled) return;
+      initAudio(); if (!audioCtx) return;
+      var st = getStyleObj(styleId);
+      var k = st.presetRef || st.id;
+      if (k === 'pelita' || k === 'senyap' || k === 'midnight') { playNoise(0.35, 620, 200, 2.2, 0.14, 'bandpass'); playOsc('sawtooth', 76, 44, 0.38, 0.12); }
+      else if (k === 'arsip' || k === 'lantang' || k === 'babad') { playOsc('sine', 155, 42, 0.24, 0.30); playNoise(0.12, 1400, 600, 1.8, 0.12, 'highpass', 0.03); }
+      else if (k === 'kliping' || k === 'sketsa' || k === 'papan' || k === 'batin') { playNoise(0.22, 2600, 1100, 2.4, 0.16, 'bandpass'); }
+      else if (k === 'cuan' || k === 'semesta' || k === 'chat') { playOsc('sine', 1046, 1046, 0.16, 0.15); playOsc('sine', 1568, 1568, 0.24, 0.14, 0.06); }
+      else if (k === 'terminal' || k === 'piksel' || k === 'mabar') { playOsc('square', 520, 880, 0.07, 0.08); playOsc('square', 780, 1180, 0.09, 0.08, 0.06); }
+      else if (k === 'hikayat' || k === 'konglo') { playOsc('sine', 196, 192, 0.55, 0.22); playOsc('triangle', 392, 388, 0.4, 0.12, 0.04); }
+      else if (k === 'cair' || k === 'lempung') { playOsc('sine', 260, 740, 0.14, 0.20); }
+      else if (k === 'orbit' || k === 'peta') { playNoise(0.38, 220, 1500, 2.0, 0.15, 'bandpass'); playOsc('sine', 440, 880, 0.28, 0.10); }
+      else if (k === 'kaset' || k === 'merinding') { playNoise(0.26, 3800, 600, 1.2, 0.16, 'bandpass'); playOsc('sawtooth', 120, 60, 0.2, 0.10); }
+      else { playOsc('triangle', 980, 360, 0.06, 0.16); playOsc('triangle', 1320, 520, 0.05, 0.12, 0.05); }
+    }
+    function playSemanticSFX(cue, fallbackId) {
+      if (!state.sfxEnabled) return;
+      initAudio(); if (!audioCtx) return;
+      if (cue === 'horror_knock') { playOsc('sine', 115, 45, 0.12, 0.28, 0); playOsc('sine', 110, 42, 0.12, 0.26, 0.17); playOsc('sine', 105, 38, 0.16, 0.30, 0.34); }
+      else if (cue === 'cash_drain') { playOsc('sine', 1480, 920, 0.14, 0.15, 0); playOsc('sine', 1100, 620, 0.18, 0.14, 0.08); }
+      else if (cue === 'notif_alert') { playOsc('sine', 988, 988, 0.10, 0.15, 0); playOsc('sine', 1480, 1480, 0.22, 0.15, 0.07); }
+      else if (cue === 'cyber_breach') { playOsc('square', 660, 220, 0.09, 0.10, 0); playNoise(0.16, 3200, 500, 1.5, 0.14, 'bandpass', 0.04); }
+      else if (cue === 'checklist_ding') { playOsc('sine', 784, 784, 0.12, 0.15, 0); playOsc('sine', 1046, 1046, 0.22, 0.15, 0.07); }
+      else if (cue === 'success_chime') { playOsc('sine', 523, 523, 0.16, 0.13, 0); playOsc('sine', 659, 659, 0.20, 0.13, 0.07); playOsc('sine', 1046, 1046, 0.32, 0.14, 0.14); }
+      else { playStyleSFX(fallbackId || state.resolvedStyleId); }
+    }
+
+    function startVO(offsetSec) {
+      stopVO(); if (!state.voBuffer) return; initAudio(); if (!audioCtx) return;
+      try {
+        var src = audioCtx.createBufferSource(); src.buffer = state.voBuffer; src.connect(masterGain);
+        var off = Math.max(0, Math.min(offsetSec || 0, Math.max(0, state.voBuffer.duration - 0.05)));
+        src.start(0, off); state.voSource = src; state.audioStartTime = audioCtx.currentTime; state.audioPlayOffset = off;
+      } catch (e) {}
+    }
+    function stopVO() { if (state.voSource) { try { state.voSource.stop(); state.voSource.disconnect(); } catch (e) {} state.voSource = null; } }
+    function speakWebSpeech(text) {
+      if (state.voBuffer || state.selectedVoice === 'tanpa_vo' || !state.webSpeechEnabled || state.isExporting) return;
+      if (!('speechSynthesis' in window)) return;
+      try { window.speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = 'id-ID'; u.rate = (VOICE_PROFILES[state.selectedVoice] || VOICE_PROFILES.santai_tongkrongan).rate; window.speechSynthesis.speak(u); } catch (e) {}
+    }
+    function stopWebSpeech() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+
+    // SMART IDEA ENGINE + GEMINI + NANO BANANA
+    function detectCue(text, idx, total) {
+      var low = (text || '').toLowerCase();
+      if (/(horor|hantu|misteri|ketuk|panggil|malam|gelap|seram|gang)/.test(low)) return 'horror_knock';
+      if (/(uang|gaji|saldo|rupiah|rp|bocor|paylater|kaya|cuan|bunga)/.test(low)) return 'cash_drain';
+      if (/(otp|hack|apk|sandi|virus|sistem|coding|retas)/.test(low)) return 'cyber_breach';
+      if (/(chat|pesan|wa|notifikasi|hp|undangan|scroll)/.test(low)) return 'notif_alert';
+      if (/(langkah|cara|tips|aturan|solusi|sisihkan|matikan)/.test(low)) return 'checklist_ding';
+      return idx === total - 1 ? 'success_chime' : 'boom_impact';
+    }
+    function detectParticle(text, styleId) {
+      var low = (text || '').toLowerCase();
+      if (styleId === 'pelita' || /(api|pelita|horor|bakar)/.test(low)) return 'embers';
+      if (styleId === 'merinding' || styleId === 'senyap' || styleId === 'lofi_malam' || /(hujan|malam|gang)/.test(low)) return 'rain';
+      if (styleId === 'cuan' || /(uang|koin|gaji|kaya|saldo|cuan)/.test(low)) return 'coins';
+      if (styleId === 'terminal' || styleId === 'titik' || /(otp|apk|hack|kode|sistem)/.test(low)) return 'binary';
+      if (styleId === 'orbit' || styleId === 'semesta' || styleId === 'kurzgesagt_flat' || /(bintang|langit|otak|solusi|sukses)/.test(low)) return 'sparkles';
+      return 'dust_motes';
+    }
+    function detectSubject(text) {
+      var low = (text || '').toLowerCase();
+      if (/(rumah|panggung|nenek|desa|kampung|gang)/.test(low)) return 'house';
+      if (/(uang|gaji|saldo|kaya|cuan|koin|rupiah|bunga)/.test(low)) return 'money';
+      if (/(hp|apk|otp|chat|pesan|undangan|scroll)/.test(low)) return 'phone';
+      if (/(kalender|februari|hari|tahun|sejarah)/.test(low)) return 'calendar';
+      if (/(otak|psikologi|spotlight|pikiran|fokus)/.test(low)) return 'brain';
+      if (/(roket|orbit|bintang|langit|fyp|viral)/.test(low)) return 'rocket';
+      if (/(bahaya|awas|stop|peringatan)/.test(low)) return 'warning';
+      return 'mascot';
+    }
+
+    function buildSmartLocalStoryboard(idea) {
+      var low = (idea || '').toLowerCase();
+      var recStyle = 'pelita', mood = 'misteri';
+      if (/(horor|hantu|misteri|panggil|rumah panggung|nenek|malam|seram)/.test(low)) { recStyle = 'pelita'; mood = 'misteri'; }
+      else if (/(uang|gaji|kaya|cuan|tabungan|saldo|bisnis|bunga)/.test(low)) { recStyle = /(bunga|matematika)/.test(low) ? 'manim_3b1b' : 'cuan'; mood = 'data'; }
+      else if (/(otp|apk|hack|sistem|coding|ai|cyber|undangan)/.test(low)) { recStyle = 'terminal'; mood = 'tegang'; }
+      else if (/(otak|psikologi|spotlight|scroll|fokus)/.test(low)) { recStyle = 'kurzgesagt_flat'; mood = 'data'; }
+      else if (/(februari|sejarah|kalender|detektif|arsip)/.test(low)) { recStyle = 'arsip'; mood = 'reflektif'; }
+      if (state.selectedStyle !== 'auto') recStyle = state.selectedStyle;
+
+      var clean = (idea || 'Rahasia penting yang jarang orang tahu').trim();
+      var shortW = clean.split(/\s+/).slice(0, 4).join(' ').toUpperCase();
+      var nm = clean.match(/\d+/);
+      var statVal = nm ? Number(nm[0]) : 80;
+      var layouts = ['full_cinematic', 'chat_alert_stage', 'hud_data_overlay', 'floating_polaroid', 'split_versus', 'editorial_poster'];
+      var cams = ['zoom_in', 'pan_right', 'zoom_out', 'tilt_float', 'handheld_shake', 'zoom_in'];
+      var rows = [
+        { headline: shortW, badge: 'HOOK', narration: 'Pernah nggak kamu kepikiran soal ' + clean.toLowerCase() + '?', mood: mood, vp: 'Dramatic establishing visual of ' + clean },
+        { headline: 'TANDA YANG SERING DIABAIKAN', badge: 'REALITA', narration: 'Banyak orang mengira ini hal sepele, padahal dampaknya terasa pelan-pelan.', mood: 'tegang', vp: 'Moody close-up showing hidden warning sign of ' + clean },
+        { headline: 'ANGKA YANG BIKIN KAGET', badge: 'FAKTA DATA', narration: 'Faktanya, angka ' + statVal + ' persen jadi titik balik utama yang jarang disadari.', mood: 'data', vp: 'Symbolic data impact visual representing ' + clean },
+        { headline: 'AKAR PENYEBAB SEBENARNYA', badge: 'TERUNGKAP', narration: 'Kalau dibedah lebih dalam, pola kecil yang diulang tiap hari adalah pemicunya.', mood: 'misteri', vp: 'Revealing documentary focal illustration uncovering ' + clean },
+        { headline: 'CARA LAMA VS CERDAS', badge: 'PERBANDINGAN', narration: 'Orang biasa cuma bereaksi saat sudah telat, yang paham langsung ubah strategi.', mood: 'optimis', vp: 'Contrast visual metaphor showing mistake versus breakthrough for ' + clean },
+        { headline: 'SIMPAN BIAR NGGAK LUPA!', badge: 'KESIMPULAN', narration: 'Mulai terapkan dari sekarang dan simpan video ini biar nggak salah langkah lagi.', mood: 'optimis', vp: 'Uplifting resolution illustration symbolizing clarity over ' + clean }
+      ];
+      return {
+        recommendedStyle: recStyle,
+        dominantMood: mood,
+        worldAnchor: 'Cohesive storytelling visual world for ' + clean,
+        thumbHook: shortW || 'RAHASIA TERUNGKAP!',
+        thumbBadge: mood === 'misteri' ? 'MISTERI' : 'FAKTA',
+        thumbSub: rows[1].narration,
+        scenes: rows.map(function (r, i) {
+          return {
+            index: i, headline: r.headline, badge: r.badge, narration: r.narration, mood: r.mood,
+            visualLayout: layouts[i], cameraMotion: cams[i], sfxCue: detectCue(r.narration + ' ' + clean, i, 6),
+            particleEffect: detectParticle(r.narration + ' ' + clean, recStyle), semanticSubject: detectSubject(r.narration + ' ' + clean),
+            visualPrompt: r.vp, statVal: statVal, statLabel: 'INDIKATOR UTAMA', statSuffix: '%',
+            chatMe: 'Kok bisa kejadiannya begini terus ya?', chatThem: 'Karena detail kecil ini sering terlewat!',
+            leftWrong: 'Mengabaikan pola kecil tiap hari', rightRight: 'Paham polanya & ubah sejak awal',
+            checklist: ['Kenali polanya sejak awal', 'Hindari jebakan kecil berulang', 'Simpan & bagikan ke temanmu'],
+            imageObj: null, imageStatus: 'idle', duration: 3.0, startTime: i * 3.0, endTime: (i + 1) * 3.0, wordTimings: []
+          };
+        })
+      };
+    }
+
+    async function callGeminiStoryboard(idea) {
+      var key = state.apiKey || '';
+      var ids = STYLES_ALL.slice(0, 50).map(function (s) { return s.id; }).join(',');
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=' + encodeURIComponent(key);
+      var prompt = 'Ubah ide "' + idea + '" menjadi JSON storyboard 6 scene Bahasa Indonesia anti-monoton (tiap scene pakai visualLayout berbeda dari: full_cinematic, floating_polaroid, hud_data_overlay, split_versus, chat_alert_stage, editorial_poster). Format JSON: {"recommendedStyle":"pilih dari ' + ids + '","dominantMood":"tegang|misteri|data|optimis|reflektif","worldAnchor":"konsistensi dunia Inggris","thumbHook":"2-4 kata","thumbBadge":"1 kata","thumbSub":"1 kalimat pendek","scenes":[{"headline":"3-5 kata","badge":"1-2 kata","narration":"10-15 kata santai","mood":"tegang|misteri|data|optimis|reflektif","visualLayout":"...","cameraMotion":"zoom_in|zoom_out|pan_left|pan_right|handheld_shake|tilt_float","sfxCue":"horror_knock|cash_drain|notif_alert|cyber_breach|checklist_ding|success_chime","particleEffect":"embers|rain|coins|binary|sparkles|dust_motes","visualPrompt":"English image prompt without text matching scene","statVal":75,"statSuffix":"%","statLabel":"label","chatMe":"pesan 1","chatThem":"pesan 2","leftWrong":"salah","rightRight":"benar","checklist":["poin 1","poin 2","poin 3"]}]}';
+      var res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } }) });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var json = await res.json();
+      var txt = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] ? json.candidates[0].content.parts[0].text : '';
+      var parsed = JSON.parse(txt);
+      var validL = STAGE_LAYOUTS.map(function (l) { return l.id; });
+      parsed.scenes = parsed.scenes.slice(0, 6).map(function (sc, idx) {
+        var lay = validL.indexOf(sc.visualLayout) !== -1 ? sc.visualLayout : validL[idx % validL.length];
+        return {
+          index: idx, headline: sc.headline || ('SCENE ' + (idx + 1)), badge: sc.badge || ('BAB ' + (idx + 1)),
+          narration: sc.narration || sc.headline || idea, mood: MOOD_TINTS[sc.mood] ? sc.mood : 'misteri',
+          visualLayout: lay, cameraMotion: sc.cameraMotion || 'zoom_in', sfxCue: sc.sfxCue || detectCue(sc.narration || '', idx, 6),
+          particleEffect: sc.particleEffect || detectParticle(sc.narration || '', parsed.recommendedStyle || 'pelita'),
+          semanticSubject: detectSubject((sc.narration || '') + ' ' + (sc.headline || '')),
+          visualPrompt: sc.visualPrompt || ('Illustration for ' + (sc.narration || idea)),
+          statVal: Number(sc.statVal) || 75, statSuffix: sc.statSuffix || '%', statLabel: sc.statLabel || 'DATA',
+          chatMe: sc.chatMe || 'Kenapa bisa begitu?', chatThem: sc.chatThem || (sc.headline || 'Ini faktanya!'),
+          leftWrong: sc.leftWrong || 'Cara lama', rightRight: sc.rightRight || 'Cara cerdas',
+          checklist: Array.isArray(sc.checklist) && sc.checklist.length ? sc.checklist.slice(0, 3) : ['Pahami inti masalah', 'Ubah kebiasaan kecil', 'Simpan biar ingat'],
+          imageObj: null, imageStatus: 'idle', duration: 3.0, startTime: idx * 3.0, endTime: (idx + 1) * 3.0, wordTimings: []
+        };
+      });
+      return parsed;
+    }
+
+    async function generateNanoBananaImage(scene, styleId) {
+      var key = state.apiKey || '';
+      var artDir = STYLE_ART_MAP[styleId] || 'Editorial motion graphic illustration, no text';
+      var ratioStr = state.aspectRatio === '16:9' ? '16:9' : (scene.visualLayout === 'floating_polaroid' ? '4:3' : '9:16');
+      var fullPrompt = artDir + '. World: ' + (state.worldAnchor || 'Cohesive visual storytelling') + '. Scene: ' + (scene.visualPrompt || scene.narration) + '. ZERO text, ZERO letters, no watermarks.';
+      var models = ['gemini-3.1-flash-image', 'gemini-2.5-flash-image-preview'];
+      for (var m = 0; m < models.length; m++) {
+        try {
+          var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[m] + ':generateContent?key=' + encodeURIComponent(key);
+          var res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: fullPrompt }] }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: ratioStr } } }) });
+          if (!res.ok) continue;
+          var data = await res.json();
+          var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts ? data.candidates[0].content.parts : [];
+          for (var p = 0; p < parts.length; p++) {
+            if (parts[p].inlineData && parts[p].inlineData.data) {
+              var srcUrl = 'data:' + (parts[p].inlineData.mimeType || 'image/png') + ';base64,' + parts[p].inlineData.data;
+              return await new Promise(function (resolve, reject) {
+                var img = new Image(); img.onload = function () { resolve(img); }; img.onerror = reject; img.src = srcUrl;
+              });
+            }
+          }
+        } catch (e) {}
+      }
+      throw new Error('Nano Banana unavailable');
+    }
+
+    async function generateAllNanoBananaImages() {
+      if (!state.aiImagesEnabled || !state.scenes.length) return;
+      sceneGenProgressWrap.classList.remove('hidden');
+      var ok = 0;
+      for (var i = 0; i < state.scenes.length; i++) {
+        var sc = state.scenes[i]; sc.imageStatus = 'loading';
+        sceneGenProgressText.textContent = 'Nano Banana merender Scene ' + (i + 1) + '/' + state.scenes.length + '...';
+        var pct = Math.round((i / state.scenes.length) * 100);
+        sceneGenProgressPct.textContent = pct + '%'; sceneGenProgressBar.style.width = pct + '%';
+        renderStoryboardUI();
+        try {
+          sc.imageObj = await generateNanoBananaImage(sc, state.resolvedStyleId);
+          sc.imageStatus = 'done'; ok++;
+          renderFrame(state.currentTime); if (i === 0) renderThumbnail();
+        } catch (e) { sc.imageStatus = 'fallback'; }
+        var pct2 = Math.round(((i + 1) / state.scenes.length) * 100);
+        sceneGenProgressPct.textContent = pct2 + '%'; sceneGenProgressBar.style.width = pct2 + '%';
+        renderStoryboardUI();
+      }
+      setTimeout(function () { sceneGenProgressWrap.classList.add('hidden'); }, 800);
+      if (ok > 0) showToast('Nano Banana berhasil merender ' + ok + ' visual scene unik!', 'success');
+      else showToast('Memakai Vektor Semantik Lokal (isi API Key di pojok kanan atas untuk gambar Nano Banana).', 'info');
+    }
+
+    async function callGeminiTTS(fullScript, voiceKey) {
+      var vp = VOICE_PROFILES[voiceKey];
+      if (!vp || !vp.voiceName) return null;
+      initAudio(); if (!audioCtx) return null;
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=' + encodeURIComponent(state.apiKey || '');
+      var res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: vp.prompt + '\n\n' + fullScript }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: vp.voiceName } } } }, model: 'gemini-2.5-flash-preview-tts' }) });
+      if (!res.ok) throw new Error('TTS HTTP ' + res.status);
+      var json = await res.json();
+      var parts = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts ? json.candidates[0].content.parts : [];
+      var aPart = null;
+      for (var i = 0; i < parts.length; i++) if (parts[i].inlineData && parts[i].inlineData.data) { aPart = parts[i]; break; }
+      if (!aPart) throw new Error('No TTS');
+      var rm = (aPart.inlineData.mimeType || '').match(/rate=(\d+)/);
+      var sr = rm ? parseInt(rm[1], 10) : 24000;
+      var bin = atob(aPart.inlineData.data);
+      var bytes = new Uint8Array(bin.length);
+      for (var b = 0; b < bin.length; b++) bytes[b] = bin.charCodeAt(b);
+      var pcm16 = new Int16Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 2));
+      var buf = audioCtx.createBuffer(1, pcm16.length, sr);
+      var ch = buf.getChannelData(0);
+      for (var k = 0; k < pcm16.length; k++) ch[k] = pcm16[k] / 32768.0;
+      return buf;
+    }
+
+    // RMS SPEECH TIMELINE
+    var RX_RED = /(\?|bahaya|gagal|jangan|salah|bocor|paylater|horor|misteri|kurang|nol|jebakan|tipu|seram)/i;
+    var RX_GREEN = /(solusi|cara|sukses|kaya|naik|cuan|simpan|mulai|cerdas|hemat|aman|benar|fokus|aset|tips)/i;
+    var RX_NUM = /(\d+|rp|%|juta|ribu|detik|hari)/i;
+
+    function buildWordTimings(scene, audioBuf) {
+      var words = (scene.narration || scene.headline || '').trim().split(/\s+/).filter(Boolean);
+      if (!words.length) { scene.wordTimings = []; return; }
+      var weights = words.map(function (w) { return Math.max(2, w.replace(/[^a-zA-Z0-9]/g, '').length) + 1.5; });
+      var sumW = weights.reduce(function (a, b) { return a + b; }, 0);
+      var sStart = scene.startTime, sEnd = scene.endTime;
+      if (audioBuf && audioBuf.length > 0) {
+        try {
+          var sr = audioBuf.sampleRate, ch = audioBuf.getChannelData(0);
+          var s0 = Math.max(0, Math.floor(scene.startTime * sr)), s1 = Math.min(ch.length, Math.floor(scene.endTime * sr));
+          var win = Math.max(256, Math.floor(sr * 0.04)), fa = -1, la = -1;
+          for (var p = s0; p < s1; p += win) {
+            var sq = 0, cnt = 0;
+            for (var j = p; j < Math.min(s1, p + win); j++) { sq += ch[j] * ch[j]; cnt++; }
+            if (Math.sqrt(sq / Math.max(1, cnt)) > 0.015) { if (fa === -1) fa = p / sr; la = Math.min(scene.endTime, (p + win) / sr); }
+          }
+          if (fa !== -1 && la > fa + 0.35) { sStart = fa; sEnd = la; }
+        } catch (e) {}
+      }
+      var dur = Math.max(0.5, sEnd - sStart), cur = sStart, out = [];
+      for (var i = 0; i < words.length; i++) {
+        var wd = (weights[i] / sumW) * dur, w = words[i];
+        var col = RX_NUM.test(w) ? '#FFE600' : (RX_RED.test(w) ? '#FF3B30' : (RX_GREEN.test(w) ? '#00FF66' : '#FFE600'));
+        out.push({ text: w, upper: w.toUpperCase(), color: col, start: cur, end: cur + wd, idx: i, chunkIdx: Math.floor(i / 3) });
+        cur += wd;
+      }
+      scene.wordTimings = out;
+    }
+
+    function rebuildTimeline() {
+      var st = getStyleObj(state.resolvedStyleId);
+      document.getElementById('header-style-name').textContent = st.name;
+      document.getElementById('header-trans-name').textContent = st.transName;
+      document.getElementById('header-sfx-name').textContent = 'SFX: ' + st.sfxName;
+      document.getElementById('detail-badge').textContent = st.name;
+      document.getElementById('detail-desc').textContent = st.desc;
+      document.getElementById('detail-trans').textContent = 'Transisi: ' + st.transName;
+      document.getElementById('detail-sfx').textContent = 'SFX: ' + st.sfxName;
+      if (!state.scenes.length) return;
+      var ests = state.scenes.map(function (sc) { return Math.max(2.5, (sc.narration || '').split(/\s+/).filter(Boolean).length * 0.34 + 0.65); });
+      var sumE = ests.reduce(function (a, b) { return a + b; }, 0) || 18;
+      var ratio = (state.voBuffer ? state.voBuffer.duration : sumE) / sumE;
+      var cursor = 0;
+      for (var i = 0; i < state.scenes.length; i++) {
+        var sc = state.scenes[i]; sc.index = i; sc.duration = ests[i] * ratio;
+        sc.startTime = cursor; sc.endTime = cursor + sc.duration; cursor = sc.endTime;
+        buildWordTimings(sc, state.voBuffer);
+      }
+      state.totalDuration = Math.max(1, cursor);
+      timeTotalEl.textContent = formatTime(state.totalDuration);
+      tabSceneCount.textContent = state.scenes.length;
+      detectedMoodBadge.textContent = 'Mood: ' + (MOOD_TINTS[state.scenes[0].mood] || MOOD_TINTS.misteri).label;
+      renderStoryboardUI();
+      renderFrame(Math.min(state.currentTime, state.totalDuration));
+      renderThumbnail();
+    }
+
+    function formatTime(sec) {
+      var s = Math.max(0, sec || 0), m = Math.floor(s / 60), r = (s % 60).toFixed(1);
+      return (m < 10 ? '0' : '') + m + ':' + (r.length < 4 ? '0' : '') + r;
+    }
+
+    // CANVAS HELPERS
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function easeOutExpo(t) { return t >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp01(t)); }
+    function easeOutBack(t) { var c1 = 1.70158, c3 = c1 + 1, x = clamp01(t); return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+    function roundRect(c, x, y, w, h, r) {
+      var rad = Math.min(r, w / 2, h / 2);
+      c.beginPath(); c.moveTo(x + rad, y); c.lineTo(x + w - rad, y); c.quadraticCurveTo(x + w, y, x + w, y + rad);
+      c.lineTo(x + w, y + h - rad); c.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      c.lineTo(x + rad, y + h); c.quadraticCurveTo(x, y + h, x, y + h - rad);
+      c.lineTo(x, y + rad); c.quadraticCurveTo(x, y, x + rad, y); c.closePath();
+    }
+    function wrapLines(c, text, maxW) {
+      var words = String(text || '').split(/\s+/).filter(Boolean), lines = [], cur = '';
+      for (var i = 0; i < words.length; i++) {
+        var test = cur ? (cur + ' ' + words[i]) : words[i];
+        if (c.measureText(test).width > maxW && cur) { lines.push(cur); cur = words[i]; } else cur = test;
+      }
+      if (cur) lines.push(cur); return lines;
+    }
+    function drawSunburst(c, cx, cy, r, rays, col1, col2, rot) {
+      c.save(); c.translate(cx, cy); c.rotate(rot || 0);
+      var step = (Math.PI * 2) / rays;
+      for (var i = 0; i < rays; i++) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, i * step, (i + 1) * step); c.closePath(); c.fillStyle = i % 2 === 0 ? col1 : col2; c.fill(); }
+      c.restore();
+    }
+
+    var grainC = document.createElement('canvas'); grainC.width = 160; grainC.height = 160;
+    (function () {
+      var gc = grainC.getContext('2d'), im = gc.createImageData(160, 160);
+      for (var i = 0; i < im.data.length; i += 4) { var v = Math.floor(Math.random() * 255); im.data[i] = v; im.data[i+1] = v; im.data[i+2] = v; im.data[i+3] = 14; }
+      gc.putImageData(im, 0, 0);
+    })();
+    var grainCache = new WeakMap();
+    function getGrain(c) { if (!grainCache.has(c)) grainCache.set(c, c.createPattern(grainC, 'repeat')); return grainCache.get(c); }
+
+    // RENDERERS
+    function drawBackdrop(c, st, W, H, t, scene) {
+      var sx = Math.sin(t * 0.55) * 140;
+      var grad = c.createLinearGradient(sx * 0.25, 0, W - sx * 0.25, H);
+      grad.addColorStop(0, st.bg[0]); grad.addColorStop(0.55, st.bg[1]); grad.addColorStop(1, st.bg[2]);
+      c.fillStyle = grad; c.fillRect(0, 0, W, H);
+      if (state.adaptiveGradient && scene && MOOD_TINTS[scene.mood]) {
+        var mg = c.createRadialGradient(W * 0.5 + sx * 0.4, H * 0.28, 30, W * 0.5, H * 0.35, Math.max(W, H) * 0.7);
+        mg.addColorStop(0, MOOD_TINTS[scene.mood].tint); mg.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = mg; c.fillRect(0, 0, W, H);
+      }
+      var k = st.presetRef || st.id;
+      if (k === 'cuan' || k === 'babad' || k === 'kaset' || k === 'piksel') drawSunburst(c, W / 2, H * 0.42, Math.max(W, H), 24, 'rgba(255,255,255,0.08)', 'rgba(0,0,0,0)', t * 0.08);
+      else if (k === 'blueprint' || k === 'geometrik' || k === 'angka') {
+        c.strokeStyle = st.light ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.10)'; c.lineWidth = 1.5;
+        for (var gx = 0; gx < W; gx += 64) { c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, H); c.stroke(); }
+        for (var gy = 0; gy < H; gy += 64) { c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke(); }
+      } else if (k === 'sketsa' || k === 'batin') {
+        c.strokeStyle = 'rgba(100,116,139,0.16)'; c.lineWidth = 2;
+        for (var ly = 140; ly < H; ly += 64) { c.beginPath(); c.moveTo(0, ly); c.lineTo(W, ly); c.stroke(); }
+      } else if (k === 'papan') {
+        c.strokeStyle = '#784A24'; c.lineWidth = 34; c.strokeRect(17, 17, W - 34, H - 34);
+      } else if (k === 'terminal' || k === 'titik') {
+        c.fillStyle = 'rgba(34,197,94,0.12)'; c.font = '700 22px "JetBrains Mono", monospace';
+        for (var col = 0; col < 12; col++) c.fillText(col % 2 === 0 ? '010110' : '101001', 40 + col * (W / 12), (t * 120 + col * 190) % H);
+      }
+      var gp = getGrain(c); if (gp) { c.fillStyle = gp; c.fillRect(0, 0, W, H); }
+    }
+
+    function drawParticles(c, eff, st, W, H, t) {
+      c.save();
+      if (eff === 'embers') {
+        for (var i = 0; i < 24; i++) { c.fillStyle = i % 2 === 0 ? 'rgba(251,191,36,0.75)' : 'rgba(249,115,22,0.6)'; c.beginPath(); c.arc(((i * 173 + Math.sin(t + i) * 50) % W + W) % W, H - ((t * 75 + i * 95) % H), 3 + (i % 4), 0, Math.PI * 2); c.fill(); }
+      } else if (eff === 'rain') {
+        c.strokeStyle = 'rgba(186,230,253,0.32)'; c.lineWidth = 2.5;
+        for (var r = 0; r < 30; r++) { var rx = (r * 137 + t * 80) % W, ry = (r * 199 + t * 680) % H; c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx - 10, ry + 40); c.stroke(); }
+      } else if (eff === 'coins') {
+        for (var k = 0; k < 12; k++) { c.fillStyle = 'rgba(250,204,21,0.55)'; c.beginPath(); c.ellipse(((k * 191) % (W - 80)) + 40, (t * 140 + k * 170) % H, 13, 13 * Math.abs(Math.cos(t * 3 + k)), 0, 0, Math.PI * 2); c.fill(); }
+      } else if (eff === 'binary') {
+        c.fillStyle = 'rgba(34,197,94,0.35)'; c.font = '700 22px "JetBrains Mono", monospace';
+        for (var b = 0; b < 16; b++) c.fillText(b % 2 === 0 ? '1' : '0', (b * 151) % W, (t * 180 + b * 120) % H);
+      } else if (eff === 'sparkles') {
+        c.fillStyle = 'rgba(254,240,138,0.75)';
+        for (var s = 0; s < 20; s++) { c.beginPath(); c.arc((s * 181) % W, (s * 227) % H, 2 + Math.abs(Math.sin(t * 3 + s)) * 5, 0, Math.PI * 2); c.fill(); }
+      } else {
+        c.fillStyle = 'rgba(255,255,255,0.22)';
+        for (var d = 0; d < 18; d++) { c.beginPath(); c.arc(((d * 197 + Math.sin(t + d) * 35) % W + W) % W, H - ((t * 32 + d * 110) % H), 2 + (d % 3), 0, Math.PI * 2); c.fill(); }
+      }
+      c.restore();
+    }
+
+    function drawVectorArt(c, sub, cx, cy, sc, t, st) {
+      var bob = Math.sin(t * 3.8) * 10;
+      c.save(); c.translate(cx, cy + bob); c.scale(sc, sc); c.lineJoin = 'round'; c.lineCap = 'round';
+      var stroke = st.light ? '#111827' : '#FFFFFF';
+      if (sub === 'house') {
+        c.fillStyle = '#090705'; c.beginPath(); c.moveTo(-125, -10); c.lineTo(0, -105); c.lineTo(125, -10); c.closePath(); c.fill();
+        c.fillRect(-95, -10, 190, 92); c.fillRect(-80, 82, 16, 60); c.fillRect(64, 82, 16, 60);
+        c.fillStyle = '#FDE047'; c.fillRect(-34, 15, 30, 38); c.fillRect(6, 15, 30, 38);
+      } else if (sub === 'money') {
+        c.fillStyle = '#FACC15'; c.strokeStyle = stroke; c.lineWidth = 7; c.beginPath(); c.arc(0, -56, 44, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#111827'; c.font = '900 36px "Montserrat", sans-serif'; c.textAlign = 'center'; c.fillText('Rp', 0, -44);
+        c.fillStyle = '#10B981'; roundRect(c, -100, -8, 200, 112, 22); c.fill(); c.stroke();
+      } else if (sub === 'phone') {
+        c.fillStyle = '#0F172A'; c.strokeStyle = st.accent; c.lineWidth = 7; roundRect(c, -80, -120, 160, 240, 26); c.fill(); c.stroke();
+        c.fillStyle = '#EF4444'; roundRect(c, -48, -50, 96, 46, 12); c.fill();
+        c.fillStyle = '#FFFFFF'; c.font = '900 22px "JetBrains Mono", monospace'; c.textAlign = 'center'; c.fillText('ALERT', 0, -20);
+      } else if (sub === 'brain') {
+        c.fillStyle = '#F472B6'; c.strokeStyle = stroke; c.lineWidth = 7;
+        c.beginPath(); c.arc(-40, -10, 52, 0, Math.PI * 2); c.arc(40, -10, 52, 0, Math.PI * 2); c.arc(0, -44, 50, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(-26, -8, 14, 0, Math.PI * 2); c.arc(26, -8, 14, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#111827'; c.beginPath(); c.arc(-26, -8, 6, 0, Math.PI * 2); c.arc(26, -8, 6, 0, Math.PI * 2); c.fill();
+      } else {
+        c.strokeStyle = stroke; c.lineWidth = 7; c.beginPath(); c.moveTo(0, -66); c.lineTo(0, -100); c.stroke();
+        c.fillStyle = '#FACC15'; c.beginPath(); c.arc(0, -106, 14, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = st.accent; roundRect(c, -74, -64, 148, 128, 30); c.fill(); c.stroke();
+        c.fillStyle = '#FFFFFF'; roundRect(c, -42, -28, 28, 24, 8); c.fill(); c.stroke(); roundRect(c, 14, -28, 28, 24, 8); c.fill(); c.stroke();
+        c.fillStyle = '#111827'; c.beginPath(); c.arc(-28, -16, 6, 0, Math.PI * 2); c.arc(28, -16, 6, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(0, 18, 20, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+      }
+      c.restore();
+    }
+
+    function drawImageCover(c, img, x, y, w, h, cam, p) {
+      if (!img || !img.width || !img.height) return;
+      c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+      var zoom = cam === 'zoom_out' ? (1.14 - p * 0.12) : (1.02 + p * 0.12);
+      var dx = cam === 'pan_left' ? (0.5 - p) * 65 : (cam === 'pan_right' ? (p - 0.5) * 65 : 0);
+      var dy = cam === 'handheld_shake' ? Math.sin(p * 28) * 7 : 0;
+      var ia = img.width / img.height, ba = w / h, dw, dh;
+      if (ia > ba) { dh = h * zoom; dw = dh * ia; } else { dw = w * zoom; dh = dw / ia; }
+      c.translate(x + w / 2 + dx, y + h / 2 + dy);
+      c.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+      c.restore();
+    }
+
+    function drawSceneStage(c, st, scene, W, H, localT, globalT) {
+      var isLand = W > H, p = clamp01(localT / Math.max(0.5, scene.duration || 3));
+      var ep = easeOutBack(clamp01(localT / 0.45));
+      var fontT = '"' + st.font + '", "Montserrat", sans-serif';
+      var lay = scene.visualLayout || 'full_cinematic';
+      var hasImg = !!(scene.imageObj && scene.imageObj.complete && scene.imageObj.width > 0);
+      var badgeY = isLand ? 60 : 170;
+
+      // Badge Top
+      c.save(); c.font = '800 24px "Montserrat", sans-serif';
+      var bt = (scene.badge || ('SCENE ' + (scene.index + 1))).toUpperCase();
+      var bw = Math.max(190, c.measureText(bt).width + 52);
+      c.fillStyle = st.accent; roundRect(c, W / 2 - bw / 2, badgeY, bw, 48, 24); c.fill();
+      c.fillStyle = st.light || ['#FACC15','#FDE047','#FCD34D','#22D3EE','#34D399','#58C4DD'].indexOf(st.accent) !== -1 ? '#111827' : '#FFFFFF';
+      c.textAlign = 'center'; c.fillText(bt, W / 2, badgeY + 32); c.restore();
+
+      if (lay === 'full_cinematic') {
+        if (hasImg) {
+          drawImageCover(c, scene.imageObj, 0, 0, W, H, scene.cameraMotion, p);
+          var vg = c.createLinearGradient(0, 0, 0, H); vg.addColorStop(0, 'rgba(0,0,0,0.48)'); vg.addColorStop(0.5, 'rgba(0,0,0,0.18)'); vg.addColorStop(1, 'rgba(0,0,0,0.88)');
+          c.fillStyle = vg; c.fillRect(0, 0, W, H);
+        } else drawVectorArt(c, scene.semanticSubject, W / 2, isLand ? H * 0.40 : H * 0.34, isLand ? 1.45 : 1.55, globalT, st);
+        c.save(); c.translate(W / 2, isLand ? H * 0.65 : H * 0.50); c.scale(ep, ep);
+        c.font = '900 ' + (isLand ? 82 : 72) + 'px ' + fontT; c.textAlign = 'center';
+        var ls = wrapLines(c, (scene.headline || '').toUpperCase(), W - 160).slice(0, 3);
+        for (var i = 0; i < ls.length; i++) { var ly = (i - (ls.length - 1) / 2) * 86; c.lineWidth = 14; c.strokeStyle = 'rgba(0,0,0,0.85)'; c.strokeText(ls[i], 0, ly); c.fillStyle = i === ls.length - 1 ? st.accent : '#FFFFFF'; c.fillText(ls[i], 0, ly); }
+        c.restore();
+      } else if (lay === 'floating_polaroid') {
+        var pw = 760, ph = isLand ? 540 : 680, px = (W - pw) / 2, py = isLand ? 145 : 275;
+        c.save(); c.translate(W / 2, py + ph / 2); c.rotate(Math.sin(globalT * 1.4) * 0.03 - 0.02); c.scale(ep, ep); c.translate(-W / 2, -(py + ph / 2));
+        c.fillStyle = 'rgba(0,0,0,0.45)'; roundRect(c, px + 16, py + 20, pw, ph, 16); c.fill();
+        c.fillStyle = '#FAF8F5'; roundRect(c, px, py, pw, ph, 16); c.fill(); c.lineWidth = 4; c.strokeStyle = '#1E293B'; c.stroke();
+        var ih = ph - 136;
+        if (hasImg) drawImageCover(c, scene.imageObj, px + 28, py + 28, pw - 56, ih, scene.cameraMotion, p);
+        else { c.fillStyle = st.bg[0]; c.fillRect(px + 28, py + 28, pw - 56, ih); drawVectorArt(c, scene.semanticSubject, W / 2, py + 28 + ih / 2, 1.15, globalT, st); }
+        c.fillStyle = 'rgba(253,224,71,0.85)'; c.fillRect(W / 2 - 90, py - 16, 180, 40);
+        c.fillStyle = '#111827'; c.font = '800 38px "Caveat", "Montserrat", sans-serif'; c.textAlign = 'center'; c.fillText((scene.headline || '').toUpperCase().slice(0, 34), W / 2, py + ph - 46);
+        c.restore();
+      } else if (lay === 'hud_data_overlay') {
+        var cw = isLand ? W * 0.78 : W - 130, ch = isLand ? 580 : 720, cx = (W - cw) / 2, cy = isLand ? 140 : 270;
+        c.save(); c.fillStyle = st.light ? 'rgba(255,255,255,0.92)' : 'rgba(10,15,28,0.86)'; roundRect(c, cx, cy, cw, ch, 34); c.fill(); c.lineWidth = 4; c.strokeStyle = st.accent; c.stroke();
+        if (hasImg) { c.save(); roundRect(c, cx + 28, cy + 28, cw - 56, isLand ? 200 : 250, 22); c.clip(); drawImageCover(c, scene.imageObj, cx + 28, cy + 28, cw - 56, isLand ? 200 : 250, scene.cameraMotion, p); c.restore(); }
+        var val = Math.round((Number(scene.statVal) || 75) * easeOutExpo(clamp01(localT / 0.9)));
+        var topY = hasImg ? (cy + (isLand ? 280 : 345)) : (cy + 120);
+        c.fillStyle = st.light ? '#475569' : '#94A3B8'; c.font = '800 26px "JetBrains Mono", monospace'; c.textAlign = 'center'; c.fillText((scene.statLabel || 'DATA').toUpperCase(), W / 2, topY);
+        c.fillStyle = st.accent; c.font = '900 92px ' + fontT; c.fillText(val.toLocaleString('id-ID') + (scene.statSuffix || ''), W / 2, topY + 94);
+        var bars = scene.mood === 'tegang' ? [0.92,0.78,0.6,0.44,0.3,0.18] : [0.22,0.36,0.52,0.68,0.85,1.0];
+        var gap = 24, bwb = Math.min(100, (cw - 140 - gap * 5) / 6), sbx = W / 2 - (bwb * 6 + gap * 5) / 2, baseY = cy + ch - 42, mh = hasImg ? 150 : 240;
+        for (var bi = 0; bi < bars.length; bi++) { var bh = Math.max(16, mh * bars[bi] * easeOutBack(clamp01((localT - bi * 0.06) / 0.5))); c.fillStyle = bi === 5 ? st.accent : (st.light ? '#CBD5E1' : 'rgba(255,255,255,0.18)'); roundRect(c, sbx + bi * (bwb + gap), baseY - bh, bwb, bh, 12); c.fill(); }
+        c.restore();
+      } else if (lay === 'split_versus') {
+        var sw = isLand ? W * 0.80 : W - 120, sh = isLand ? 540 : 660, sx = (W - sw) / 2, sy = isLand ? 155 : 290, hw = (sw - 34) / 2;
+        var lp = easeOutExpo(clamp01(localT / 0.45)), rp = easeOutExpo(clamp01((localT - 0.25) / 0.45));
+        c.save(); c.translate((1 - lp) * -160, 0); c.fillStyle = st.light ? '#FFFFFF' : 'rgba(24,15,22,0.9)'; roundRect(c, sx, sy, hw, sh, 28); c.fill(); c.lineWidth = 5; c.strokeStyle = '#EF4444'; c.stroke();
+        c.fillStyle = '#EF4444'; c.beginPath(); c.arc(sx + hw / 2, sy + 92, 42, 0, Math.PI * 2); c.fill(); c.fillStyle = '#FFF'; c.font = '900 44px "Inter", sans-serif'; c.textAlign = 'center'; c.fillText('✕', sx + hw / 2, sy + 108);
+        c.fillStyle = st.text; c.font = '800 34px "Inter", sans-serif'; wrapLines(c, scene.leftWrong || 'Pola Lama', hw - 44).slice(0, 4).forEach(function (ln, idx) { c.fillText(ln, sx + hw / 2, sy + 215 + idx * 48); }); c.restore();
+        c.save(); c.translate((1 - rp) * 160, 0); c.fillStyle = st.light ? '#FFFFFF' : 'rgba(12,26,24,0.9)'; roundRect(c, sx + hw + 34, sy, hw, sh, 28); c.fill(); c.lineWidth = 5; c.strokeStyle = '#22C55E'; c.stroke();
+        c.fillStyle = '#22C55E'; c.beginPath(); c.arc(sx + hw + 34 + hw / 2, sy + 92, 42, 0, Math.PI * 2); c.fill(); c.fillStyle = '#FFF'; c.font = '900 44px "Inter", sans-serif'; c.textAlign = 'center'; c.fillText('✓', sx + hw + 34 + hw / 2, sy + 108);
+        c.fillStyle = st.text; c.font = '800 34px "Inter", sans-serif'; wrapLines(c, scene.rightRight || 'Strategi Baru', hw - 44).slice(0, 4).forEach(function (ln, idx) { c.fillText(ln, sx + hw + 34 + hw / 2, sy + 215 + idx * 48); }); c.restore();
+      } else if (lay === 'chat_alert_stage') {
+        var fw = 860, fh = isLand ? 560 : 720, fx = (W - fw) / 2, fy = isLand ? 145 : 265;
+        c.save(); c.fillStyle = '#0F172A'; roundRect(c, fx, fy, fw, fh, 38); c.fill(); c.lineWidth = 5; c.strokeStyle = st.accent; c.stroke();
+        c.fillStyle = 'rgba(255,255,255,0.08)'; roundRect(c, fx, fy, fw, 76, 38); c.fill();
+        c.fillStyle = '#FFFFFF'; c.font = '800 28px "Inter", sans-serif'; c.textAlign = 'left'; c.fillText('● ' + (scene.badge || 'PESAN').toUpperCase(), fx + 34, fy + 48);
+        if (hasImg) { c.save(); roundRect(c, fx + 34, fy + 96, fw - 68, 220, 20); c.clip(); drawImageCover(c, scene.imageObj, fx + 34, fy + 96, fw - 68, 220, scene.cameraMotion, p); c.restore(); }
+        var btY = hasImg ? (fy + 340) : (fy + 140);
+        if (localT >= 0.15) { c.fillStyle = '#2563EB'; roundRect(c, fx + fw - 560, btY, 524, 118, 28); c.fill(); c.fillStyle = '#FFF'; c.font = '700 30px "Inter", sans-serif'; wrapLines(c, scene.chatMe || 'Kenapa?', 460).slice(0, 2).forEach(function (ln, i) { c.fillText(ln, fx + fw - 530, btY + 48 + i * 40); }); }
+        if (localT >= 0.8) { c.fillStyle = '#1E293B'; roundRect(c, fx + 36, btY + 145, 610, 134, 28); c.fill(); c.lineWidth = 3; c.strokeStyle = st.accent; c.stroke(); c.fillStyle = '#F8FAFC'; c.font = '800 32px "Inter", sans-serif'; wrapLines(c, scene.chatThem || scene.headline, 540).slice(0, 2).forEach(function (ln, i) { c.fillText(ln, fx + 68, btY + 198 + i * 44); }); }
+        c.restore();
+      } else {
+        var ew = isLand ? W * 0.78 : W - 130, eh = isLand ? 560 : 720, ex = (W - ew) / 2, ey = isLand ? 145 : 270;
+        c.save(); c.fillStyle = st.light ? '#FFFFFF' : 'rgba(13,18,30,0.90)'; roundRect(c, ex, ey, ew, eh, 36); c.fill(); c.lineWidth = 5; c.strokeStyle = st.accent; c.stroke();
+        c.fillStyle = st.text; c.font = '900 46px ' + fontT; c.textAlign = 'center'; c.fillText((scene.headline || 'KESIMPULAN').toUpperCase().slice(0, 30), W / 2, ey + 82);
+        var items = Array.isArray(scene.checklist) && scene.checklist.length ? scene.checklist : ['Pahami inti masalah', 'Ubah 1 kebiasaan kecil', 'Simpan biar nggak lupa'];
+        var step = (eh - 230) / items.length;
+        for (var ci = 0; ci < items.length; ci++) {
+          var ck = localT >= 0.25 + ci * 0.55, ry = ey + 125 + ci * step, rh = Math.min(108, step - 18);
+          c.fillStyle = ck ? 'rgba(34,197,94,0.16)' : (st.light ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.06)'); roundRect(c, ex + 36, ry, ew - 72, rh, 20); c.fill();
+          c.fillStyle = ck ? '#22C55E' : '#64748B'; roundRect(c, ex + 58, ry + rh / 2 - 22, 44, 44, 12); c.fill();
+          if (ck) { c.fillStyle = '#FFF'; c.font = '900 28px "Inter", sans-serif'; c.textAlign = 'center'; c.fillText('✓', ex + 80, ry + rh / 2 + 10); }
+          c.fillStyle = st.text; c.font = '700 32px "Inter", sans-serif'; c.textAlign = 'left'; c.fillText(String(items[ci]).slice(0, 36), ex + 122, ry + rh / 2 + 11);
+        }
+        var pulse = 1 + Math.sin(globalT * 7) * 0.04;
+        c.save(); c.translate(W / 2, ey + eh - 56); c.scale(pulse, pulse); c.fillStyle = st.accent; roundRect(c, -250, -34, 500, 68, 34); c.fill();
+        c.fillStyle = st.light || ['#FACC15','#FDE047','#34D399','#22C55E','#22D3EE'].indexOf(st.accent) !== -1 ? '#111827' : '#FFFFFF';
+        c.font = '900 28px "Montserrat", sans-serif'; c.textAlign = 'center'; c.fillText('SIMPAN BIAR NGGAK LUPA!', 0, 10); c.restore();
+        c.restore();
+      }
+    }
+
+    function drawSyncedSubtitle(c, st, scene, globalT, W, H) {
+      var mode = state.subtitleStyle;
+      if (mode === 'none' || !scene.wordTimings || !scene.wordTimings.length) return;
+      var adjT = globalT - (state.syncOffsetMs / 1000), aIdx = 0;
+      for (var i = 0; i < scene.wordTimings.length; i++) if (adjT >= scene.wordTimings[i].start) aIdx = i;
+      var aw = scene.wordTimings[aIdx];
+      var cw = scene.wordTimings.filter(function (w) { return w.chunkIdx === aw.chunkIdx; });
+      var isLand = W > H, subY = isLand ? H * 0.87 : 1185, scSize = state.subtitleScale || 1.0;
+      var px = Math.round((mode === 'typewriter_mono' ? 50 : (mode === 'editorial_serif' ? 58 : 70)) * scSize);
+      c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+      c.font = mode === 'editorial_serif' ? ('italic 700 ' + px + 'px "Playfair Display", serif') : (mode === 'typewriter_mono' ? ('700 ' + px + 'px "JetBrains Mono", monospace') : (mode === 'minimalist' ? ('700 ' + px + 'px "Inter", sans-serif') : ('900 ' + px + 'px "Montserrat", sans-serif')));
+      var upper = (mode === 'hormozi' || mode === 'karaoke_box' || mode === 'creator_sticker' || mode === 'neon_cyber');
+      var labels = cw.map(function (w) { return upper ? w.upper : w.text; });
+      var widths = labels.map(function (t) { return c.measureText(t).width; });
+      var sp = Math.round(22 * scSize), totW = widths.reduce(function (a, b) { return a + b; }, 0) + sp * Math.max(0, labels.length - 1);
+      var fit = totW > W - 160 ? (W - 160) / totW : 1;
+      c.translate(W / 2, subY); c.scale(fit, fit);
+      if (mode === 'kreator_pill') { c.fillStyle = 'rgba(10,12,18,0.84)'; roundRect(c, -totW / 2 - 34, -px * 0.72, totW + 68, px * 1.44, 24); c.fill(); }
+      var cx = -totW / 2;
+      for (var k = 0; k < cw.length; k++) {
+        var wObj = cw[k], ww = widths[k], isAct = wObj.idx === aIdx, txt = labels[k];
+        c.save(); c.translate(cx + ww / 2, 0);
+        if (mode === 'hormozi') {
+          if (isAct) { var pop = Math.max(1.08, 1 + (1 - easeOutBack(clamp01((adjT - wObj.start) / 0.16))) * 0.24); c.scale(pop, pop); }
+          c.lineWidth = 16; c.strokeStyle = '#000'; c.strokeText(txt, 0, 0); c.fillStyle = isAct ? wObj.color : '#FFF'; c.fillText(txt, 0, 0);
+        } else if (mode === 'kreator_pill') {
+          if (isAct) { c.fillStyle = st.accent; roundRect(c, -ww / 2 - 14, -px * 0.56, ww + 28, px * 1.12, 14); c.fill(); c.fillStyle = '#111827'; } else c.fillStyle = '#FFF';
+          c.fillText(txt, 0, 0);
+        } else if (mode === 'karaoke_box') {
+          if (isAct) { c.fillStyle = st.accent; roundRect(c, -ww / 2 - 16, -px * 0.62, ww + 32, px * 1.24, 16); c.fill(); }
+          c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,0.6)'; c.strokeText(txt, 0, 0); c.fillStyle = '#FFF'; c.fillText(txt, 0, 0);
+        } else if (mode === 'creator_sticker') {
+          if (isAct) c.scale(1.12, 1.12); c.lineWidth = 20; c.strokeStyle = '#FFF'; c.strokeText(txt, 0, 0); c.lineWidth = 9; c.strokeStyle = '#111'; c.strokeText(txt, 0, 0); c.fillStyle = isAct ? '#FFE600' : '#FF3B30'; c.fillText(txt, 0, 0);
+        } else if (mode === 'neon_cyber') {
+          c.shadowColor = isAct ? '#00F5D4' : '#EC4899'; c.shadowBlur = isAct ? 28 : 10; c.fillStyle = '#FFF'; c.fillText(txt, 0, 0);
+        } else {
+          c.shadowColor = 'rgba(0,0,0,0.85)'; c.shadowBlur = 16; c.fillStyle = isAct ? '#FDE047' : '#F8FAFC'; c.fillText(txt, 0, 0);
+        }
+        c.restore(); cx += ww + sp;
+      }
+      c.restore();
+    }
+
+    function drawTransition(c, st, W, H, localT) {
+      if (localT >= 0.40) return;
+      var p = clamp01(localT / 0.40), ep = easeOutExpo(p), k = st.presetRef || st.id;
+      c.save();
+      if (k === 'geometrik' || k === 'hikayat' || k === 'tajuk') { var h = (1 - ep) * (W / 2); c.fillStyle = '#090D16'; c.fillRect(0, 0, h, H); c.fillRect(W - h, 0, h, H); }
+      else if (k === 'terminal' || k === 'kaset') { for (var i = 0; i < 6; i++) { c.fillStyle = i % 2 === 0 ? 'rgba(34,197,94,0.35)' : 'rgba(239,68,68,0.28)'; c.fillRect(0, (i * 270 + localT * 2200) % H, W, 24); } }
+      else if (k === 'lantang' || k === 'merinding') { c.fillStyle = 'rgba(255,255,255,' + ((1 - p) * 0.6).toFixed(2) + ')'; c.fillRect(0, 0, W, H); }
+      else { c.fillStyle = 'rgba(0,0,0,' + ((1 - p) * 0.65).toFixed(2) + ')'; c.fillRect(0, 0, W, H); }
+      c.restore();
+    }
+
+    function renderThumbnail() {
+      var d = getDims(), W = d.W, H = d.H, isLand = d.isLandscape;
+      thumbCanvas.width = W; thumbCanvas.height = H; thumbRatioLabel.textContent = state.aspectRatio;
+      thumbFrame.className = isLand ? 'w-full aspect-[16/9] rounded-2xl overflow-hidden bg-black ring-1 ring-white/15 shadow-2xl' : 'w-full max-w-[230px] aspect-[9/16] rounded-2xl overflow-hidden bg-black ring-1 ring-white/15 shadow-2xl';
+      var st = getStyleObj(state.resolvedStyleId), sc0 = state.scenes[0] || { mood: 'misteri', semanticSubject: 'mascot' };
+      drawBackdrop(tCtx, st, W, H, 1.2, sc0);
+      if (sc0.imageObj && sc0.imageObj.complete && sc0.imageObj.width > 0) {
+        drawImageCover(tCtx, sc0.imageObj, 0, 0, W, H, 'zoom_in', 0.3);
+        var ov = tCtx.createLinearGradient(0, 0, 0, H); ov.addColorStop(0, 'rgba(0,0,0,0.35)'); ov.addColorStop(1, 'rgba(0,0,0,0.88)'); tCtx.fillStyle = ov; tCtx.fillRect(0, 0, W, H);
+      } else drawVectorArt(tCtx, sc0.semanticSubject || 'mascot', isLand ? W * 0.78 : W / 2, isLand ? H * 0.50 : H * 0.30, 1.5, 1.0, st);
+      tCtx.strokeStyle = st.accent; tCtx.lineWidth = 18; tCtx.strokeRect(24, 24, W - 48, H - 48);
+      var badge = (thumbBadgeInput.value || 'VIRAL').toUpperCase();
+      tCtx.save(); tCtx.translate(88, 92); tCtx.rotate(-0.05); var bw = Math.max(220, badge.length * 36 + 70);
+      tCtx.fillStyle = '#EF4444'; roundRect(tCtx, 0, 0, bw, 84, 18); tCtx.fill(); tCtx.lineWidth = 6; tCtx.strokeStyle = '#FFF'; tCtx.stroke();
+      tCtx.fillStyle = '#FFF'; tCtx.font = '900 42px "Montserrat", sans-serif'; tCtx.textAlign = 'center'; tCtx.fillText(badge, bw / 2, 56); tCtx.restore();
+      var hook = (thumbTitleInput.value || 'RAHASIA TERUNGKAP!').toUpperCase();
+      tCtx.textAlign = isLand ? 'left' : 'center'; var tx = isLand ? 96 : W / 2, maxW = isLand ? W * 0.62 : W - 140;
+      tCtx.font = '900 ' + (isLand ? 124 : 114) + 'px "Anton", "Montserrat", sans-serif';
+      var lines = wrapLines(tCtx, hook, maxW).slice(0, 4), sy = isLand ? H * 0.42 : H * 0.56;
+      for (var i = 0; i < lines.length; i++) { var ly = sy + i * (isLand ? 132 : 124); tCtx.lineWidth = 22; tCtx.strokeStyle = '#000'; tCtx.strokeText(lines[i], tx, ly); tCtx.fillStyle = i === lines.length - 1 ? '#FFE600' : '#FFF'; tCtx.fillText(lines[i], tx, ly); }
+      var sub = thumbSubInput.value || '';
+      if (sub) { tCtx.font = '800 38px "Inter", sans-serif'; tCtx.lineWidth = 10; tCtx.strokeStyle = 'rgba(0,0,0,0.85)'; tCtx.strokeText(sub.slice(0, 46), tx, isLand ? H - 96 : H - 140); tCtx.fillStyle = '#F8FAFC'; tCtx.fillText(sub.slice(0, 46), tx, isLand ? H - 96 : H - 140); }
+    }
+
+    function getSceneAt(t) {
+      for (var i = 0; i < state.scenes.length; i++) if (t >= state.scenes[i].startTime && t < state.scenes[i].endTime) return state.scenes[i];
+      return state.scenes[state.scenes.length - 1] || null;
+    }
+    function renderFrame(t) {
+      var d = getDims(), W = d.W, H = d.H, ct = Math.max(0, Math.min(t, state.totalDuration)), sc = getSceneAt(ct);
+      if (!sc) return;
+      var st = getStyleObj(state.resolvedStyleId), lt = Math.max(0, ct - sc.startTime);
+      drawBackdrop(ctx, st, W, H, ct, sc);
+      drawSceneStage(ctx, st, sc, W, H, lt, ct);
+      drawParticles(ctx, sc.particleEffect || 'dust_motes', st, W, H, ct);
+      drawSyncedSubtitle(ctx, st, sc, ct, W, H);
+      drawTransition(ctx, st, W, H, lt);
+      ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(0, 0, W, 8);
+      ctx.fillStyle = st.accent; ctx.fillRect(0, 0, W * (ct / Math.max(0.1, state.totalDuration)), 8);
+      if (state.isPlaying || state.isExporting) {
+        if (sc.index !== state.lastSceneIdx) { state.lastSceneIdx = sc.index; playSemanticSFX(sc.sfxCue, st.id); speakWebSpeech(sc.narration); }
+      }
+      timeCurrentEl.textContent = formatTime(ct);
+      sceneBadgeEl.textContent = 'Scene ' + (sc.index + 1) + ' / ' + state.scenes.length;
+      timelineSlider.value = Math.round((ct / Math.max(0.1, state.totalDuration)) * 1000);
+    }
+
+    // UI RENDERERS (GALERI & STORYBOARD)
+    function renderCategoryBar() {
+      categoryBar.innerHTML = '';
+      CATEGORIES.forEach(function (cat) {
+        var btn = document.createElement('button'); btn.type = 'button';
+        btn.className = state.selectedCategory === cat ? 'px-2.5 py-1 rounded-full text-[10px] font-black bg-cyan-400 text-slate-950' : 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-studio-card text-slate-400 hover:text-white border border-studio-border';
+        btn.textContent = cat;
+        btn.addEventListener('click', function () { state.selectedCategory = cat; renderCategoryBar(); renderStyleGrid(); });
+        categoryBar.appendChild(btn);
+      });
+    }
+
+    function renderStyleGrid() {
+      styleGrid.innerHTML = '';
+      var q = (state.searchQuery || '').toLowerCase().trim();
+      if (state.selectedCategory === 'Semua' && (!q || 'auto ai'.indexOf(q) !== -1)) {
+        var ab = document.createElement('button'); ab.type = 'button';
+        ab.className = 'text-left p-2 rounded-xl border active:scale-95 ' + (state.selectedStyle === 'auto' ? 'bg-studio-card border-lime-400 ring-2 ring-lime-400/30' : 'bg-studio-bg border-studio-border');
+        ab.innerHTML = '<div class="w-full h-8 rounded-lg mb-1.5 relative" style="background:linear-gradient(135deg,#C7F32B,#22D3EE,#A855F7)"><span class="absolute top-1 right-1 text-[8px] font-black px-1.5 py-0.5 rounded bg-black/75 text-white">AUTO</span></div><p class="text-[11px] font-black text-white truncate">AUTO AI</p><p class="text-[9px] text-slate-400 truncate">Sesuai ide</p>';
+        ab.addEventListener('click', function () { state.selectedStyle = 'auto'; renderStyleGrid(); rebuildTimeline(); });
+        styleGrid.appendChild(ab);
+      }
+      STYLES_ALL.forEach(function (st) {
+        var matchCat = state.selectedCategory === 'Semua' || st.cat === state.selectedCategory || (state.selectedCategory === 'GitHub' && st.isGitHub);
+        var matchQ = !q || st.name.toLowerCase().indexOf(q) !== -1 || st.desc.toLowerCase().indexOf(q) !== -1 || st.cat.toLowerCase().indexOf(q) !== -1;
+        if (!matchCat || !matchQ) return;
+        var isAct = state.selectedStyle === st.id || (state.selectedStyle === 'auto' && state.resolvedStyleId === st.id);
+        var tag = st.isGitHub ? '<span class="absolute top-1 left-1 text-[8px] font-black px-1.5 py-0.5 rounded bg-cyan-400 text-slate-950">GH</span>' : '';
+        var btn = document.createElement('button'); btn.type = 'button';
+        btn.className = 'text-left p-2 rounded-xl border active:scale-95 ' + (isAct ? 'bg-studio-card border-lime-400 ring-2 ring-lime-400/30' : 'bg-studio-bg/85 border-studio-border hover:border-slate-500');
+        btn.innerHTML = '<div class="w-full h-8 rounded-lg mb-1.5 relative overflow-hidden border border-white/10" style="background:linear-gradient(135deg,' + st.bg[0] + ',' + st.bg[1] + ' 65%,' + st.accent + ')">' + tag + '<span class="absolute bottom-1 right-1 w-2.5 h-2.5 rounded-full border border-black/40" style="background:' + st.accent + '"></span></div><p class="text-[11px] font-black text-white truncate">' + st.name + '</p><p class="text-[9px] text-slate-400 truncate">' + st.cat + '</p>';
+        btn.addEventListener('click', function () { state.selectedStyle = st.id; state.resolvedStyleId = st.id; renderStyleGrid(); rebuildTimeline(); playStyleSFX(st.id); });
+        styleGrid.appendChild(btn);
+      });
+      document.getElementById('total-style-count').textContent = STYLES_ALL.length;
+    }
+
+    function renderStoryboardUI() {
+      storyboardList.innerHTML = '';
+      state.scenes.forEach(function (sc, idx) {
+        var card = document.createElement('div');
+        card.className = 'p-3 rounded-xl bg-studio-card/90 border border-studio-border flex flex-col gap-2';
+        var top = document.createElement('div'); top.className = 'flex flex-wrap items-center justify-between gap-2';
+        var jBtn = document.createElement('button'); jBtn.type = 'button';
+        jBtn.className = 'px-2 py-0.5 rounded-md bg-lime-400/20 text-lime-300 text-[10px] font-mono font-bold';
+        jBtn.textContent = '▶ SCENE ' + (idx + 1) + ' (' + sc.duration.toFixed(1) + 's)';
+        jBtn.addEventListener('click', function () { seekTo(sc.startTime + 0.05); });
+
+        var sel = document.createElement('select'); sel.className = 'bg-studio-bg border border-studio-border rounded-lg px-2 py-1 text-[11px] text-slate-200 outline-none';
+        STAGE_LAYOUTS.forEach(function (l) { var o = document.createElement('option'); o.value = l.id; o.textContent = l.label; if (sc.visualLayout === l.id) o.selected = true; sel.appendChild(o); });
+        sel.addEventListener('change', function (e) { sc.visualLayout = e.target.value; renderFrame(state.currentTime); });
+
+        var nbBtn = document.createElement('button'); nbBtn.type = 'button';
+        nbBtn.className = 'px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-[10px] font-bold';
+        nbBtn.textContent = sc.imageStatus === 'loading' ? '⏳...' : (sc.imageObj ? '🍌 Ganti' : '🍌 Nano Banana');
+        nbBtn.addEventListener('click', async function () {
+          sc.imageStatus = 'loading'; renderStoryboardUI();
+          try { sc.imageObj = await generateNanoBananaImage(sc, state.resolvedStyleId); sc.imageStatus = 'done'; renderFrame(state.currentTime); if (idx === 0) renderThumbnail(); showToast('Visual Scene ' + (idx + 1) + ' diperbarui!', 'success'); }
+          catch (e) { sc.imageStatus = 'fallback'; showToast('Isi Gemini API Key di pojok kanan atas untuk gambar Nano Banana.', 'warning'); }
+          renderStoryboardUI();
+        });
+
+        top.appendChild(jBtn); top.appendChild(sel); top.appendChild(nbBtn);
+        var hl = document.createElement('input'); hl.type = 'text'; hl.className = 'w-full bg-studio-bg border border-studio-border rounded-lg px-2.5 py-1.5 text-xs font-bold text-white outline-none'; hl.value = sc.headline || '';
+        hl.addEventListener('input', function (e) { sc.headline = e.target.value; renderFrame(state.currentTime); });
+        var nar = document.createElement('textarea'); nar.rows = 2; nar.className = 'w-full bg-studio-bg border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-slate-300 outline-none resize-none'; nar.value = sc.narration || '';
+        nar.addEventListener('input', function (e) { sc.narration = e.target.value; buildWordTimings(sc, state.voBuffer); renderFrame(state.currentTime); });
+        card.appendChild(top); card.appendChild(hl); card.appendChild(nar);
+        storyboardList.appendChild(card);
+      });
+    }
+
+    // PLAYBACK & EXPORT
+    var rafId = null;
+    function updatePlayUI() {
+      btnPlayLabel.textContent = state.isPlaying ? 'Pause' : 'Putar';
+      iconPlay.classList.toggle('hidden', state.isPlaying);
+      iconPause.classList.toggle('hidden', !state.isPlaying);
+      statusDot.className = state.isPlaying ? 'w-2 h-2 rounded-full bg-rose-500 pulse-dot' : 'w-2 h-2 rounded-full bg-emerald-400';
+      statusText.textContent = state.isPlaying ? 'Memutar...' : 'Siap Diputar';
+    }
+    function playTick(ts) {
+      if (!state.isPlaying) return;
+      if (state.voBuffer && audioCtx && state.voSource) state.currentTime = state.audioPlayOffset + (audioCtx.currentTime - state.audioStartTime);
+      else state.currentTime += Math.min(0.1, (ts - state.lastTs) / 1000);
+      state.lastTs = ts;
+      if (state.currentTime >= state.totalDuration) { state.currentTime = state.totalDuration; renderFrame(state.currentTime); pausePlayback(); return; }
+      renderFrame(state.currentTime);
+      rafId = requestAnimationFrame(playTick);
+    }
+    function startPlayback() {
+      if (state.isExporting || state.isGenerating) return;
+      initAudio();
+      if (state.currentTime >= state.totalDuration - 0.05) { state.currentTime = 0; state.lastSceneIdx = -1; }
+      state.isPlaying = true; state.lastTs = performance.now(); updatePlayUI(); startVO(state.currentTime);
+      rafId = requestAnimationFrame(playTick);
+    }
+    function pausePlayback() { state.isPlaying = false; if (rafId) cancelAnimationFrame(rafId); stopVO(); stopWebSpeech(); updatePlayUI(); }
+    function seekTo(sec) { var wp = state.isPlaying; pausePlayback(); state.currentTime = Math.max(0, Math.min(sec, state.totalDuration)); state.lastSceneIdx = -1; renderFrame(state.currentTime); if (wp) startPlayback(); }
+
+    function setAspectRatio(ratio) {
+      state.aspectRatio = ratio;
+      var d = getDims(); canvas.width = d.W; canvas.height = d.H;
+      document.getElementById('btn-ratio-916').className = !d.isLandscape ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-lime-400 text-slate-950 shadow' : 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white';
+      document.getElementById('btn-ratio-169').className = d.isLandscape ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-lime-400 text-slate-950 shadow' : 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white';
+      stageWrapper.className = d.isLandscape ? 'w-full bg-studio-panel border border-studio-border rounded-3xl p-3.5 shadow-2xl shadow-black/70 transition-all duration-300' : 'w-full max-w-[378px] bg-studio-panel border border-studio-border rounded-3xl p-3.5 shadow-2xl shadow-black/70 transition-all duration-300';
+      canvasViewport.className = d.isLandscape ? 'relative w-full aspect-[16/9] rounded-2xl overflow-hidden bg-black ring-1 ring-white/10 shadow-inner transition-all duration-300' : 'relative w-full aspect-[9/16] rounded-2xl overflow-hidden bg-black ring-1 ring-white/10 shadow-inner transition-all duration-300';
+      resBadge.textContent = ratio + ' • ' + d.W + '×' + d.H;
+      document.getElementById('sz-916').classList.toggle('hidden', d.isLandscape);
+      document.getElementById('sz-169').classList.toggle('hidden', !d.isLandscape);
+      renderFrame(state.currentTime); renderThumbnail();
+    }
+
+    async function exportVideoHD() {
+      if (state.isExporting || state.isGenerating) return;
+      if (!('MediaRecorder' in window)) { showToast('Browser tidak mendukung MediaRecorder.', 'error'); return; }
+      pausePlayback(); initAudio(); state.isExporting = true; state.currentTime = 0; state.lastSceneIdx = -1;
+      exportOverlay.classList.remove('hidden'); exportBar.style.width = '0%'; exportPct.textContent = '0%';
+      try {
+        var vs = canvas.captureStream(60), tracks = vs.getVideoTracks().slice();
+        if (mediaStreamDest && mediaStreamDest.stream && mediaStreamDest.stream.getAudioTracks().length) tracks.push(mediaStreamDest.stream.getAudioTracks()[0]);
+        var combined = new MediaStream(tracks);
+        var mimes = [{ m: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', e: 'mp4' }, { m: 'video/mp4', e: 'mp4' }, { m: 'video/webm;codecs=vp9,opus', e: 'webm' }, { m: 'video/webm', e: 'webm' }];
+        var picked = { m: '', e: 'webm' };
+        for (var i = 0; i < mimes.length; i++) if (MediaRecorder.isTypeSupported(mimes[i].m)) { picked = mimes[i]; break; }
+        var rec = new MediaRecorder(combined, picked.m ? { mimeType: picked.m, videoBitsPerSecond: 9000000 } : { videoBitsPerSecond: 9000000 });
+        var chunks = []; rec.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+        var done = new Promise(function (resolve) {
+          rec.onstop = function () {
+            var blob = new Blob(chunks, { type: picked.m || 'video/webm' }), url = URL.createObjectURL(blob);
+            var a = document.createElement('a'); a.href = url; a.download = 'MotionLab-' + state.resolvedStyleId + '-' + state.aspectRatio.replace(':', 'x') + '.' + picked.e;
+            document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000); resolve(picked.e.toUpperCase());
+          };
+        });
+        rec.start(100); startVO(0); var t0 = performance.now();
+        var step = function (now) {
+          var el = (now - t0) / 1000; state.currentTime = Math.min(el, state.totalDuration); renderFrame(state.currentTime);
+          var pct = Math.min(100, Math.round((state.currentTime / state.totalDuration) * 100));
+          exportBar.style.width = pct + '%'; exportPct.textContent = pct + '%';
+          if (el < state.totalDuration) requestAnimationFrame(step);
+          else { stopVO(); setTimeout(function () { if (rec.state !== 'inactive') rec.stop(); }, 180); }
+        };
+        requestAnimationFrame(step);
+        var ext = await done; showToast('Video HD (' + ext + ') berhasil diunduh!', 'success');
+      } catch (e) { showToast('Export gagal. Gunakan Chrome/Edge terbaru.', 'error'); }
+      finally { state.isExporting = false; stopVO(); exportOverlay.classList.add('hidden'); updatePlayUI(); }
+    }
+
+    // GENERATE ALL FLOW
+    async function handleGenerateAll() {
+      var idea = ideaInput.value.trim();
+      if (!idea) { showToast('Tulis 1 ide konten terlebih dahulu!', 'warning'); return; }
+      if (state.isGenerating) return;
+      pausePlayback(); state.isGenerating = true; btnGenerateAll.disabled = true;
+      genSpinner.classList.remove('hidden'); genIcon.classList.add('hidden'); genBtnText.textContent = 'Memproses Ide...';
+      try {
+        var sb = null;
+        if (state.apiKey) {
+          try { sb = await callGeminiStoryboard(idea); } catch (e) { sb = buildSmartLocalStoryboard(idea); }
+        } else {
+          sb = buildSmartLocalStoryboard(idea);
+        }
+        state.worldAnchor = sb.worldAnchor || '';
+        state.scenes = sb.scenes;
+        if (state.selectedStyle === 'auto') state.resolvedStyleId = getStyleObj(sb.recommendedStyle).id;
+        else state.resolvedStyleId = state.selectedStyle;
+        thumbTitleInput.value = (sb.thumbHook || idea).toUpperCase();
+        thumbBadgeInput.value = (sb.thumbBadge || 'VIRAL').toUpperCase();
+        thumbSubInput.value = sb.thumbSub || '';
+        state.voBuffer = null;
+        if (state.selectedVoice !== 'tanpa_vo' && state.apiKey) {
+          voStatusPill.textContent = 'Membuat VO AI...';
+          try {
+            var buf = await callGeminiTTS(state.scenes.map(function (s) { return s.narration; }).join('. '), state.selectedVoice);
+            state.voBuffer = buf;
+            voStatusPill.textContent = 'VO AI (' + buf.duration.toFixed(1) + 's)';
+          } catch (e) { voStatusPill.textContent = 'VO Browser Aktif'; }
+        } else {
+          voStatusPill.textContent = state.selectedVoice === 'tanpa_vo' ? 'Mode SFX Saja' : 'VO Browser Aktif';
+        }
+        renderStyleGrid(); rebuildTimeline(); state.currentTime = 0; renderFrame(0);
+        if (state.aiImagesEnabled && state.apiKey) await generateAllNanoBananaImages();
+        else showToast('Storyboard 6 scene anti-monoton & Thumbnail siap diputar!', 'success');
+      } finally {
+        state.isGenerating = false; btnGenerateAll.disabled = false;
+        genSpinner.classList.add('hidden'); genIcon.classList.remove('hidden');
+        genBtnText.textContent = 'Generate Skrip + Nano Banana Visual + VO + Thumbnail';
+      }
+    }
+
+    // GITHUB EXTERNAL IMPORT & API KEY STORAGE
+    var STORAGE_APIKEY = 'motionlab72_gemini_key';
+    var STORAGE_GH_EXT = 'motionlab72_ext_styles';
+    var apikeyModal = document.getElementById('apikey-modal');
+    var modalApikeyInput = document.getElementById('modal-apikey-input');
+    var headerKeyDot = document.getElementById('header-key-dot');
+
+    function syncApiKeyUI() {
+      headerKeyDot.className = state.apiKey ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400';
+      modalApikeyInput.value = state.apiKey || '';
+    }
+    function loadSavedApiKey() { try { var k = localStorage.getItem(STORAGE_APIKEY); if (k) state.apiKey = k.trim(); } catch (e) {} syncApiKeyUI(); }
+    document.getElementById('header-apikey-btn').addEventListener('click', function () { syncApiKeyUI(); apikeyModal.classList.remove('hidden'); });
+    document.getElementById('btn-close-key-modal').addEventListener('click', function () { apikeyModal.classList.add('hidden'); });
+    document.getElementById('btn-save-modal-key').addEventListener('click', function () {
+      state.apiKey = modalApikeyInput.value.trim();
+      try { if (state.apiKey) localStorage.setItem(STORAGE_APIKEY, state.apiKey); else localStorage.removeItem(STORAGE_APIKEY); } catch (e) {}
+      syncApiKeyUI(); apikeyModal.classList.add('hidden');
+      showToast(state.apiKey ? 'Gemini API Key tersimpan di browser!' : 'API Key dihapus.', 'success');
+    });
+    document.getElementById('btn-clear-modal-key').addEventListener('click', function () {
+      state.apiKey = ''; modalApikeyInput.value = '';
+      try { localStorage.removeItem(STORAGE_APIKEY); } catch (e) {}
+      syncApiKeyUI(); showToast('API Key dihapus.', 'info');
+    });
+
+    var ghModal = document.getElementById('github-style-modal');
+    function normalizeGitHubRawUrl(u) {
+      var s = (u || '').trim();
+      if (s.indexOf('github.com') !== -1 && s.indexOf('/blob/') !== -1) return s.replace('https://github.com/', 'https://raw.githubusercontent.com/').replace('/blob/', '/');
+      if (s.indexOf('github.com') !== -1 && s.slice(-5) !== '.json') return s.replace('https://github.com/', 'https://raw.githubusercontent.com/').replace(/\/$/, '') + '/main/styles.json';
+      return s;
+    }
+    function mergeExternalStyles(arr, persist) {
+      if (!Array.isArray(arr)) return 0;
+      var added = 0;
+      arr.forEach(function (it) {
+        if (!it || !it.id || !it.name) return;
+        var exists = STYLES_ALL.some(function (x) { return x.id === it.id; });
+        if (!exists) { registerStyleItem(it, true); added++; }
+      });
+      if (persist && added > 0) {
+        try { localStorage.setItem(STORAGE_GH_EXT, JSON.stringify(arr)); } catch (e) {}
+      }
+      renderStyleGrid();
+      return added;
+    }
+    document.getElementById('btn-open-gh-modal').addEventListener('click', function () { ghModal.classList.remove('hidden'); });
+    document.getElementById('btn-close-gh-modal').addEventListener('click', function () { ghModal.classList.add('hidden'); });
+    document.getElementById('btn-fetch-gh-styles').addEventListener('click', async function () {
+      var rawUrl = normalizeGitHubRawUrl(document.getElementById('gh-url-input').value);
+      if (!rawUrl) return;
+      try {
+        var r = await fetch(rawUrl); if (!r.ok) throw new Error('HTTP ' + r.status);
+        var j = await r.json(); var arr = Array.isArray(j) ? j : (j.styles || []);
+        var cnt = mergeExternalStyles(arr, true);
+        showToast('Berhasil menambahkan ' + cnt + ' gaya dari GitHub!', 'success');
+        ghModal.classList.add('hidden');
+      } catch (e) { showToast('Gagal memuat JSON dari link GitHub tersebut.', 'error'); }
+    });
+    document.getElementById('btn-apply-raw-json').addEventListener('click', function () {
+      try {
+        var j = JSON.parse(document.getElementById('gh-raw-json-input').value);
+        var cnt = mergeExternalStyles(Array.isArray(j) ? j : (j.styles || []), true);
+        showToast('Berhasil menambahkan ' + cnt + ' gaya kustom!', 'success');
+        ghModal.classList.add('hidden');
+      } catch (e) { showToast('Format JSON tidak valid.', 'error'); }
+    });
+    document.getElementById('btn-download-gh-template').addEventListener('click', function () {
+      var sample = { styles: [{ id: 'custom_neon', name: 'CUSTOM NEON', cat: 'GitHub', desc: 'Gaya neon cyberpunk kustom', bg: ['#09051A', '#1E1042', '#05020C'], accent: '#00F5D4', text: '#FFFFFF', light: false, font: 'Montserrat', presetRef: 'terminal', art: 'Neon cyberpunk alley illustration, glowing cyan reflections, no text' }] };
+      var blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'styles.json';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+
+    // EVENT LISTENERS
+    document.getElementById('btn-ratio-916').addEventListener('click', function () { setAspectRatio('9:16'); });
+    document.getElementById('btn-ratio-169').addEventListener('click', function () { setAspectRatio('16:9'); });
+    document.querySelectorAll('.idea-chip').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        ideaInput.value = btn.getAttribute('data-idea') || '';
+        var stId = btn.getAttribute('data-style');
+        if (stId) { state.selectedStyle = stId; state.resolvedStyleId = stId; renderStyleGrid(); }
+        handleGenerateAll();
+      });
+    });
+    styleSearch.addEventListener('input', function (e) { state.searchQuery = e.target.value; renderStyleGrid(); });
+    voiceSelect.addEventListener('change', function (e) { state.selectedVoice = e.target.value; });
+    subtitleSelect.addEventListener('change', function (e) { state.subtitleStyle = e.target.value; renderFrame(state.currentTime); });
+    document.getElementById('toggle-ai-images').addEventListener('change', function (e) { state.aiImagesEnabled = e.target.checked; });
+    document.getElementById('toggle-adaptive-grad').addEventListener('change', function (e) { state.adaptiveGradient = e.target.checked; renderFrame(state.currentTime); });
+    btnGenerateAll.addEventListener('click', handleGenerateAll);
+    document.getElementById('btn-regen-all-imgs').addEventListener('click', generateAllNanoBananaImages);
+    document.getElementById('btn-test-sfx').addEventListener('click', function () { var sc = getSceneAt(state.currentTime); playSemanticSFX(sc ? sc.sfxCue : '', state.resolvedStyleId); });
+
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.add('hidden'); });
+        document.getElementById('tab-panel-' + target).classList.remove('hidden');
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          b.className = b === btn ? 'tab-btn flex-1 py-3 px-3 text-xs sm:text-sm font-bold text-slate-950 bg-lime-400 whitespace-nowrap' : 'tab-btn flex-1 py-3 px-3 text-xs sm:text-sm font-bold text-slate-400 hover:text-white whitespace-nowrap';
+        });
+        if (target === 'thumbnail') renderThumbnail();
+      });
+    });
+
+    [thumbTitleInput, thumbBadgeInput, thumbSubInput].forEach(function (inp) { inp.addEventListener('input', renderThumbnail); });
+    document.getElementById('btn-download-thumb').addEventListener('click', function () {
+      renderThumbnail(); var a = document.createElement('a'); a.href = thumbCanvas.toDataURL('image/png', 1.0);
+      a.download = 'Thumbnail-' + state.resolvedStyleId + '.png'; document.body.appendChild(a); a.click(); a.remove();
+      showToast('Thumbnail PNG HD diunduh!', 'success');
+    });
+
+    var manualVoIn = document.getElementById('manual-vo-input'), manualVoClr = document.getElementById('manual-vo-clear');
+    manualVoIn.addEventListener('change', async function (e) {
+      var f = e.target.files[0]; if (!f) return; initAudio(); if (!audioCtx) return;
+      try {
+        state.voBuffer = await audioCtx.decodeAudioData(await f.arrayBuffer());
+        document.getElementById('manual-vo-name').textContent = '🎙️ ' + f.name;
+        voStatusPill.textContent = 'VO Manual (' + state.voBuffer.duration.toFixed(1) + 's)';
+        manualVoClr.classList.remove('hidden'); pausePlayback(); rebuildTimeline();
+        showToast('Audio VO manual tersinkronisasi RMS!', 'success');
+      } catch (err) { showToast('Format audio tidak valid.', 'error'); }
+    });
+    manualVoClr.addEventListener('click', function () {
+      pausePlayback(); state.voBuffer = null; manualVoIn.value = '';
+      document.getElementById('manual-vo-name').textContent = 'Upload Audio VO Sendiri (MP3 / WAV)';
+      voStatusPill.textContent = 'Siap Generate'; manualVoClr.classList.add('hidden'); rebuildTimeline();
+    });
+
+    document.getElementById('sync-offset-slider').addEventListener('input', function (e) {
+      state.syncOffsetMs = Number(e.target.value) || 0;
+      document.getElementById('sync-offset-label').textContent = (state.syncOffsetMs > 0 ? '+' : '') + state.syncOffsetMs + ' ms';
+      renderFrame(state.currentTime);
+    });
+    document.getElementById('btn-auto-resync').addEventListener('click', function () {
+      state.syncOffsetMs = 0; document.getElementById('sync-offset-slider').value = 0;
+      document.getElementById('sync-offset-label').textContent = '0 ms'; rebuildTimeline(); showToast('Auto Re-Sync RMS diterapkan!', 'success');
+    });
+    document.querySelectorAll('.subsize-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.subtitleScale = Number(b.getAttribute('data-subsize')) || 1.0;
+        document.querySelectorAll('.subsize-btn').forEach(function (x) { x.className = x === b ? 'subsize-btn px-2 py-1 text-[10px] font-bold rounded bg-lime-400 text-slate-950' : 'subsize-btn px-2 py-1 text-[10px] font-bold rounded text-slate-400'; });
+        renderFrame(state.currentTime);
+      });
+    });
+
+    document.getElementById('toggle-sfx').addEventListener('change', function (e) { state.sfxEnabled = e.target.checked; });
+    document.getElementById('toggle-safezone').addEventListener('change', function (e) { safezoneOverlay.classList.toggle('hidden', !e.target.checked); });
+    document.getElementById('toggle-webspeech').addEventListener('change', function (e) { state.webSpeechEnabled = e.target.checked; if (!e.target.checked) stopWebSpeech(); });
+
+    btnPlay.addEventListener('click', function () { if (state.isPlaying) pausePlayback(); else startPlayback(); });
+    btnReplay.addEventListener('click', function () { pausePlayback(); state.currentTime = 0; state.lastSceneIdx = -1; startPlayback(); });
+    btnExport.addEventListener('click', exportVideoHD);
+    headerExportBtn.addEventListener('click', exportVideoHD);
+    timelineSlider.addEventListener('input', function (e) { seekTo((Number(e.target.value) / 1000) * state.totalDuration); });
+
+    // INIT
+    window.addEventListener('load', function () {
+      loadSavedApiKey();
+      try { var ext = JSON.parse(localStorage.getItem(STORAGE_GH_EXT) || '[]'); if (Array.isArray(ext) && ext.length) mergeExternalStyles(ext, false); } catch (e) {}
+      // Auto-load styles.json jika ada di repo GitHub Pages yang sama
+      fetch('./styles.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) mergeExternalStyles(Array.isArray(j) ? j : (j.styles || []), false); }).catch(function () {});
+
+      ideaInput.value = 'Misteri tiga kali panggilan di rumah panggung nenek jam dua pagi';
+      var initSB = buildSmartLocalStoryboard(ideaInput.value);
+      state.worldAnchor = initSB.worldAnchor;
+      state.scenes = initSB.scenes;
+      state.resolvedStyleId = 'pelita';
+      renderCategoryBar();
+      renderStyleGrid();
+      rebuildTimeline();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { renderFrame(0); renderThumbnail(); });
+    });
+  </script>
+</body>
+</html>
